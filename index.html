@@ -3,59 +3,75 @@
 <meta name="theme-color" content="#114282"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <title>CocoaCacao Moldes</title>
 <style>
-:root{--c:#291C17;--b:#114282;--m:#8F1142;--cr:#EDE3DD;--g:#70472D;--o:#D2AC44}
-*{box-sizing:border-box}html,body{margin:0;background:var(--c);color:var(--cr);font:15px/1.4 system-ui,sans-serif}
-header{background:var(--b);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;align-items:center;gap:10px}
-header img{width:40px;height:40px;border-radius:10px}header b{font-size:18px}header span{display:block;font-size:12px;opacity:.8}
-main{max-width:660px;margin:auto;padding:10px 12px calc(20px + env(safe-area-inset-bottom,0px))}
-#v{width:100%;height:40vh;min-height:250px;border-radius:14px;background:radial-gradient(#3b2a22,#150e0b);touch-action:none;display:block}
-.sg{display:flex;gap:6px;margin:8px 0}.sg button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--g);background:transparent;color:var(--cr);font:inherit}
-.sg button.on{background:var(--o);color:var(--c);border-color:var(--o);font-weight:700}
-.pn{background:rgba(112,71,45,.28);border:1px solid var(--g);border-radius:14px;padding:10px 12px;margin:8px 0}.pn h2{font-size:14px;margin:0 0 6px;color:var(--o)}
-.r{display:grid;grid-template-columns:120px 1fr 58px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.r input[type=range]{width:100%;accent-color:var(--o)}.r b{text-align:right}
-select,input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);background:var(--c);color:var(--cr);font:inherit;margin:4px 0}
-.k{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.k div{background:var(--c);border-radius:10px;padding:7px 9px}.k span{opacity:.7;display:block;font-size:11px}
-#w{font-size:13px;margin:8px 2px;color:var(--o)}.ex{display:grid;gap:8px}.ex button{padding:13px;border:0;border-radius:12px;background:var(--m);color:#fff;font:600 15px system-ui}
-.hid{display:none}small{opacity:.7}
+:root{--c:#291C17;--b:#114282;--m:#8F1142;--cr:#EDE3DD;--g:#70472D;--o:#D2AC44;--w:#fff}
+*{box-sizing:border-box}html,body{margin:0;background:var(--cr);color:var(--c);font:15px/1.4 system-ui,sans-serif}
+header{background:var(--b);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;align-items:center;gap:10px}
+header img{width:40px;height:40px;border-radius:10px}header b{font-size:18px}header span{display:block;font-size:12px;opacity:.85}
+main{max-width:680px;margin:auto;padding:10px 12px calc(24px + env(safe-area-inset-bottom,0px))}
+#v{width:100%;height:38vh;min-height:240px;border-radius:14px;background:radial-gradient(#3b2a22,#150e0b);touch-action:none;display:block}
+.sg{display:flex;gap:6px;margin:8px 0}.sg button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--g);background:var(--w);color:var(--c);font:inherit}
+.sg button.on{background:var(--o);border-color:var(--o);font-weight:700}.sg button:disabled{opacity:.45}
+.pn{background:var(--w);border:1px solid #d9c9bd;border-radius:14px;padding:10px 12px;margin:10px 0}.pn h2{font-size:14px;margin:0 0 6px;color:var(--b)}
+.r{display:grid;grid-template-columns:128px 1fr 62px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.r input[type=range]{width:100%;accent-color:var(--o)}.r b{text-align:right}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.gr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid #d9c9bd;border-radius:10px;background:var(--cr);font-size:11px;color:var(--c)}
+.gr svg{width:30px;height:30px;fill:var(--o);stroke:var(--g);stroke-width:1}.gr button.on{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}
+input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);background:var(--cr);font:inherit;margin:4px 0}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.k div{background:var(--cr);border-radius:10px;padding:7px 9px}.k span{opacity:.7;display:block;font-size:11px}
+#w{font-size:13px;margin:8px 2px;color:var(--m)}.ex{display:grid;gap:8px}.ex button{padding:13px;border:0;border-radius:12px;background:var(--o);color:var(--c);font:700 15px system-ui}
+.hid{display:none}small{opacity:.75}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona</span></div></header>
 <main>
 <canvas id="v"></canvas>
 <div class="sg" id="vt"><button class="on" data-m="0">Pieza</button><button data-m="1">Caja</button><button data-m="2">Ambas</button></div>
-<div class="pn"><h2>1 · Origen de la forma</h2>
-<div class="sg" id="sg"><button class="on" data-s="0">Forma simple</button><button data-s="1">Archivo 3D</button><button data-s="2">Imagen plana</button></div>
-<div id="s0"><select id="shape"><option value="circ">Círculo / óvalo</option><option value="rom">Rombo</option><option value="cuad">Cuadrado / rectángulo</option><option value="hex">Hexágono</option><option value="tri">Triángulo</option></select></div>
+<div class="pn"><h2>1 · Origen de la pieza</h2>
+<div class="sg" id="sg"><button class="on" data-s="0">Figuras</button><button data-s="1">Archivo 3D</button><button data-s="2">Imagen plana</button></div>
+<div id="s0"><div class="gr" id="gr"></div></div>
 <div id="s1" class="hid"><input type="file" id="f3" accept=".stl,.obj"><small>STL (binario o ASCII) u OBJ. Se centra y apoya sobre la base.</small></div>
-<div id="s2" class="hid"><input type="file" id="fi" accept="image/*"><small>Lo claro u oscuro se convierte en relieve (altura).</small></div></div>
-<div class="pn"><h2>Medidas</h2><div id="pm"></div></div>
-<div class="pn"><h2>2 · Matriz y caja de colada (molde abierto)</h2><div id="mx"></div></div>
+<div id="s2" class="hid"><input type="file" id="fi" accept="image/*"><small>Lo claro u oscuro se convierte en relieve (altura).</small></div>
+<div id="pm"></div></div>
+<div class="pn"><h2>2 · Tipo de molde</h2>
+<div class="sg" id="bt"><button class="on" data-b="cont">Contorno ajustado</button><button data-b="rect">Bloque abierto</button></div>
+<div class="sg"><button disabled>Pared fina (próx.)</button><button disabled>Partido en 2 (próx.)</button></div>
+<div id="mx"></div></div>
 <div class="pn"><h2>Resultado</h2><div class="k" id="k"></div><div id="w"></div></div>
 <div class="ex"><button data-x="caja">Descargar caja.stl</button><button data-x="maestros">Descargar maestros.stl</button><button data-x="pieza">Descargar pieza.stl</button></div>
-<p><small>Molde de una pieza (abierto). El molde partido de dos o más piezas llega en la próxima versión. Carga caja.stl y maestros.stl juntos en el laminador.</small></p>
+<p><small>Carga caja.stl y maestros.stl juntos en el laminador. Con piezas de más de 150 000 triángulos el celular puede tardar.</small></p>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const P={shape:"circ",W:40,L:40,H:15,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:10,bw:2.5,pins:1};
+const P={fig:"circ",W:40,L:40,H:15,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:4,bw:2.5,cell:1,vert:1,pins:1,box:"cont"};
 let src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=0;
-const D=[["pm","W","Ancho (X)",10,120,1,"mm",0],["pm","L","Largo (Y)",10,120,1,"mm",0],["pm","H","Alto (Z)",3,60,1,"mm",0],
-["pm","size","Tamaño (mayor)",10,200,1,"mm",1],["pm","yup",'"Y" es arriba',0,1,1,"",1,"c"],
-["pm","imgW","Ancho imagen",20,150,1,"mm",2],["pm","imgRel","Relieve máx.",.5,8,.5,"mm",2],["pm","imgBase","Base",1,6,.5,"mm",2],["pm","res","Detalle",60,180,10,"",2],["pm","inv","Lo oscuro sube",0,1,1,"",2,"c"],
-["mx","cols","Columnas",1,6,1,"",9],["mx","rows","Filas",1,6,1,"",9],["mx","wall","Silicona (pared)",8,20,1,"mm",9],["mx","bw","Pared de caja",1.5,4,.5,"mm",9],["mx","pins","Ojales de colgar",0,1,1,"",9,"c"]];
-const rowEls=[];let tm;
-D.forEach(([g,k,l,mn,mx,st,u,sr,ty])=>{const r=document.createElement("div");r.className="r";r.dataset.sr=sr;
- r.innerHTML=ty?`<label>${l}</label><input type="checkbox" ${P[k]?"checked":""}><span></span>`:`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><b></b>`;
- const i=r.querySelector("input"),b=r.querySelector("b");const sh=()=>{if(b)b.textContent=P[k]+(u?" "+u:"")};sh();
- i.oninput=()=>{P[k]=ty?+i.checked:+i.value;sh();clearTimeout(tm);tm=setTimeout(build,150)};$("#"+g).appendChild(r);rowEls.push(r)});
-function vis(){rowEls.forEach(r=>{const s=+r.dataset.sr;r.classList.toggle("hid",s!=9&&s!=src)})}
+const LF=["circ","cuad","rom","tri","pol","star","ring","pir"];
+const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)",10,120,1,"mm","",()=>src==0&&LF.includes(P.fig)],
+["pm","H","Alto (Z)",3,80,1,"mm","",()=>src==0&&!["esf","semi","cubo","toro"].includes(P.fig)],
+["pm","lados","Lados",3,12,1,"","",()=>src==0&&["pol","pir"].includes(P.fig)],["pm","hueco","Hueco interior",10,90,5,"%","",()=>src==0&&["ring","toro"].includes(P.fig)],
+["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
+["pm","imgW","Ancho imagen",20,150,1,"mm","",()=>src==2],["pm","imgRel","Relieve máx.",.5,8,.5,"mm","",()=>src==2],["pm","imgBase","Base",1,6,.5,"mm","",()=>src==2],["pm","res","Detalle",60,180,10,"","",()=>src==2],["pm","inv","Lo oscuro sube",0,1,1,"","c",()=>src==2],
+["mx","cols","Columnas",1,6,1,"","",()=>1],["mx","rows","Filas",1,6,1,"","",()=>1],["mx","wall","Grosor silicona",3,20,.5,"mm","",()=>1],["mx","bw","Pared de caja",1.5,4,.5,"mm","",()=>1],
+["mx","cell","Detalle de caja",.5,2,.25,"mm","",()=>P.box=="cont"],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Ojales de colgar",0,1,1,"","c",()=>P.box=="rect"]];
+const RW=[];let tm;
+D.forEach(([g,k,l,mn,mx,st,u,ty,f])=>{const r=document.createElement("div");r.className="r";
+ r.innerHTML=ty?`<label>${l}</label><input type="checkbox"><span></span>`:`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}"><b></b>`;
+ const i=r.querySelector("input"),b=r.querySelector("b");const sh=()=>{if(ty)i.checked=!!P[k];else{i.value=P[k];b.textContent=P[k]+(u?" "+u:"")}};sh();
+ i.oninput=()=>{P[k]=ty?+i.checked:+i.value;sh();clearTimeout(tm);tm=setTimeout(build,150)};$("#"+g).appendChild(r);RW.push({sh,f})});
+const vis=()=>RW.forEach(o=>o.r=0)||RW.forEach((o,n)=>{});
+function vis2(){RW.forEach((o,n)=>document.querySelectorAll(".r")[n].classList.toggle("hid",!o.f()))}
+const DEF={circ:[40,40,15],cuad:[40,40,15],rom:[40,40,15],tri:[40,40,15],pol:[40,40,15],star:[50,50,12],ring:[50,50,10],esf:[40,40,40],semi:[40,40,20],parab:[40,40,25],huevo:[35,35,48],cono:[40,40,40],cil:[30,30,30],cubo:[35,35,35],pir:[40,40,35],toro:[50,50,17],caps:[25,25,60]};
+const FG=[["circ","Círculo","M12 3a9 9 0 1 0 .01 0Z"],["cuad","Cuadrado","M4 4h16v16H4Z"],["rom","Rombo","M12 2l10 10-10 10L2 12Z"],["tri","Triángulo","M12 3l10 18H2Z"],["pol","Polígono","M12 2l8.7 5v10L12 22l-8.7-5V7Z"],["star","Estrella","M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.6 5.6 21.5l1.7-7.2L2 9.6 9 9Z"],["ring","Anillo","M12 3a9 9 0 1 0 .01 0ZM12 8a4 4 0 1 1-.01 0Z"],
+["esf","Esfera","M12 3a9 9 0 1 0 .01 0Z"],["semi","Media esfera","M3 17a9 9 0 0 1 18 0Z"],["parab","Paraboloide","M4 20C4 8 9 4 12 4s8 4 8 16Z"],["huevo","Huevo","M12 2c5 0 8 8 8 13a8 8 0 0 1-16 0C4 10 7 2 12 2Z"],["cono","Cono","M12 3l8 15c0 2-4 3-8 3s-8-1-8-3Z"],
+["cil","Cilindro","M5 6c0-2 3-3 7-3s7 1 7 3v12c0 2-3 3-7 3s-7-1-7-3Z"],["cubo","Cubo","M4 8l8-4 8 4v9l-8 4-8-4Z"],["pir","Pirámide","M12 3l9 16-9 2-9-2Z"],["toro","Toroide","M12 6c5 0 10 2.5 10 6s-5 6-10 6S2 15.5 2 12s5-6 10-6ZM12 9c-2 0-4 1-4 3s2 3 4 3 4-1 4-3-2-3-4-3Z"],["caps","Cápsula","M7 3h10a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z"]];
+FG.forEach(([k,l,d])=>{const b=document.createElement("button");b.dataset.f=k;b.innerHTML=`<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${d}"/></svg>${l}`;
+ b.onclick=()=>{P.fig=k;const v=DEF[k];P.W=v[0];P.L=v[1];P.H=v[2];RW.forEach(o=>o.sh());setSrc(0)};$("#gr").appendChild(b)});
+function setSrc(s){src=s;document.querySelectorAll("#sg button").forEach(x=>x.classList.toggle("on",+x.dataset.s==s));[0,1,2].forEach(i=>$("#s"+i).classList.toggle("hid",i!=s));
+ document.querySelectorAll("#gr button").forEach(x=>x.classList.toggle("on",x.dataset.f==P.fig));build()}
 document.querySelectorAll("#sg button").forEach(b=>b.onclick=()=>setSrc(+b.dataset.s));
-function setSrc(s){src=s;document.querySelectorAll("#sg button").forEach(x=>x.classList.toggle("on",+x.dataset.s==s));[0,1,2].forEach(i=>$("#s"+i).classList.toggle("hid",i!=s));vis();build()}
-$("#shape").onchange=e=>{P.shape=e.target.value;build()};
+document.querySelectorAll("#bt button").forEach(b=>b.onclick=()=>{P.box=b.dataset.b;document.querySelectorAll("#bt button").forEach(x=>x.classList.toggle("on",x==b));build()});
 $("#f3").onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();
  try{RAW=/\.obj$/i.test(f.name)?parseOBJ(new TextDecoder().decode(b)):parseSTL(b)}catch(x){RAW=null}
  if(!RAW||RAW.length<9){RAW=null;$("#w").textContent="No pude leer ese archivo 3D."}setSrc(1)};
 $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{IMGEL=im;setSrc(2)};im.src=URL.createObjectURL(f)};
-// ---- lectura de archivos ----
 function parseSTL(buf){const dv=new DataView(buf),n=buf.byteLength>=84?dv.getUint32(80,true):0;
  if(buf.byteLength==84+n*50){const t=new Float32Array(n*9);for(let i=0;i<n;i++)for(let k=0;k<9;k++)t[i*9+k]=dv.getFloat32(84+i*50+12+k*4,true);return t}
  const m=[...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)];return new Float32Array(m.flatMap(x=>[+x[1],+x[2],+x[3]]))}
@@ -67,16 +83,6 @@ function norm(raw){const t=new Float32Array(raw);if(P.yup)for(let i=0;i<t.length
  const d=[0,1,2].map(a=>mx[a]-mn[a]),s=P.size/Math.max(...d,1e-9);
  for(let i=0;i<t.length;i+=3){t[i]=(t[i]-(mn[0]+mx[0])/2)*s;t[i+1]=(t[i+1]-(mn[1]+mx[1])/2)*s;t[i+2]=(t[i+2]-mn[2])*s}
  return{t,W:d[0]*s,L:d[1]*s,H:d[2]*s}}
-// ---- formas simples ----
-const SH={circ:[64,0],rom:[4,0],cuad:[4,Math.PI/4],hex:[6,0],tri:[3,-Math.PI/2]};
-function shapeMesh(){const[n,r0]=SH[P.shape];let p=[];for(let k=0;k<n;k++){const a=r0+2*Math.PI*k/n;p.push([Math.cos(a),Math.sin(a)])}
- const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
- p=p.map(q=>[(q[0]-(x0+x1)/2)/(x1-x0)*P.W,(q[1]-(y0+y1)/2)/(y1-y0)*P.L]);
- const t=[],H=P.H,T=(a,b,c)=>t.push(...a,...b,...c);
- for(let k=0;k<n;k++){const a=p[k],b=p[(k+1)%n];T([a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],H]);T([a[0],a[1],0],[b[0],b[1],H],[a[0],a[1],H]);
-  T([0,0,H],[a[0],a[1],H],[b[0],b[1],H]);T([0,0,0],[b[0],b[1],0],[a[0],a[1],0])}
- return{t:new Float32Array(t),W:P.W,L:P.L,H}}
-// ---- imagen plana -> relieve ----
 function imageMesh(){const w=P.res,h=Math.max(2,Math.round(w*IMGEL.naturalHeight/IMGEL.naturalWidth)),c=document.createElement("canvas");c.width=w;c.height=h;
  const cx=c.getContext("2d",{willReadFrequently:true});cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(IMGEL,0,0,w,h);const d=cx.getImageData(0,0,w,h).data;
  const Wm=P.imgW,Lm=Wm*h/w,z=[];for(let i=0;i<w*h;i++){const l=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;z.push(P.imgBase+P.imgRel*(P.inv?1-l:l))}
@@ -86,53 +92,107 @@ function imageMesh(){const w=P.res,h=Math.max(2,Math.round(w*IMGEL.naturalHeight
  for(let k=0;k<e.length-1;k++){const p=V(...e[k]),q=V(...e[k+1]),p0=[p[0],p[1],0],q0=[q[0],q[1],0];T(p0,q0,q);T(p0,q,p)}
  const x0=X(0),x1=X(w-1),y0=Y(h-1),y1=Y(0);T([x0,y0,0],[x0,y1,0],[x1,y1,0]);T([x0,y0,0],[x1,y1,0],[x1,y0,0]);
  return{t:new Float32Array(t),W:Wm,L:Lm,H:P.imgBase+P.imgRel}}
-// ---- caja de colada ----
-function box(W,L,H){const{wall:g,bw,cols,rows}=P,IX=cols*W+(cols+1)*g,IY=rows*L+(rows+1)*g,cov=g,Hc=bw+H+cov,OX=IX+2*bw,OY=IY+2*bw,t=[];
+//GEO-START
+function poly(n,r0,W,L,star){let p=[];const m=star?n*2:n;for(let k=0;k<m;k++){const a=r0+2*Math.PI*k/m,r=star&&k%2?.45:1;p.push([r*Math.cos(a),r*Math.sin(a)])}
+ const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ return p.map(q=>[(q[0]-(x0+x1)/2)/(x1-x0)*W,(q[1]-(y0+y1)/2)/(y1-y0)*L])}
+function extrude(p,H,ts){const t=[],n=p.length,T=(a,b,c)=>t.push(...a,...b,...c);
+ for(let k=0;k<n;k++){const a=p[k],b=p[(k+1)%n],A=[a[0],a[1],0],B=[b[0],b[1],0];
+  if(ts>0){const a2=[a[0]*ts,a[1]*ts,H],b2=[b[0]*ts,b[1]*ts,H];T(A,B,b2);T(A,b2,a2);T([0,0,H],a2,b2)}else T(A,B,[0,0,H]);
+  T([0,0,0],B,A)}return t}
+function revolve(rf,R,H,N,M){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),r=[];for(let i=0;i<=N;i++)r.push(R*rf(i/N));
+ const Q=(i,j)=>{const a=2*Math.PI*(j%M)/M;return[r[i]*Math.cos(a),r[i]*Math.sin(a),H*i/N]};
+ for(let i=0;i<N;i++)for(let j=0;j<M;j++){const A=Q(i,j),B=Q(i,j+1),C=Q(i+1,j),E=Q(i+1,j+1);if(r[i]>1e-9)T(A,B,C);if(r[i+1]>1e-9)T(B,E,C)}
+ if(r[0]>1e-9)for(let j=0;j<M;j++)T([0,0,0],Q(0,j+1),Q(0,j));if(r[N]>1e-9)for(let j=0;j<M;j++)T([0,0,H],Q(N,j),Q(N,j+1));return t}
+function ringM(W,L,h,H){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),n=64,q=(r,k,z)=>{const a=2*Math.PI*(k%n)/n;return[r*Math.cos(a)*W/2,r*Math.sin(a)*L/2,z]},ri=h/100;
+ for(let k=0;k<n;k++){const oa=q(1,k,H),ob=q(1,k+1,H),ia=q(ri,k,H),ib=q(ri,k+1,H),o0=q(1,k,0),o1=q(1,k+1,0),i0=q(ri,k,0),i1=q(ri,k+1,0);
+  T(oa,ob,ib);T(oa,ib,ia);T(o0,i1,o1);T(o0,i0,i1);T(o0,o1,ob);T(o0,ob,oa);T(i1,i0,ia);T(i1,ia,ib)}return t}
+function torus(W,h){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),M=64,K=24,rt=(W/2)*(1-h/100)/2,R0=W/2-rt;
+ const p=(j,k)=>{const a=2*Math.PI*(j%M)/M,b=2*Math.PI*(k%K)/K,rho=R0+rt*Math.cos(b);return[rho*Math.cos(a),rho*Math.sin(a),rt+rt*Math.sin(b)]};
+ for(let j=0;j<M;j++)for(let k=0;k<K;k++){const A=p(j,k),B=p(j+1,k),C=p(j,k+1),E=p(j+1,k+1);T(A,B,C);T(B,E,C)}return t}
+function bb(t){const mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];for(let i=0;i<t.length;i++){const a=i%3;if(t[i]<mn[a])mn[a]=t[i];if(t[i]>mx[a])mx[a]=t[i]}return{W:mx[0]-mn[0],L:mx[1]-mn[1],H:mx[2]-mn[2]}}
+function genFig(){const f=P.fig,W=P.W,L=P.L,H=P.H,R=W/2;let t;
+ const rv=(rf,N,h)=>revolve(rf,R,h,N,64);
+ switch(f){
+ case"circ":t=extrude(poly(64,0,W,L),H,1);break;case"cuad":t=extrude(poly(4,Math.PI/4,W,L),H,1);break;case"rom":t=extrude(poly(4,0,W,L),H,1);break;
+ case"tri":t=extrude(poly(3,-Math.PI/2,W,L),H,1);break;case"pol":t=extrude(poly(P.lados,0,W,L),H,1);break;case"star":t=extrude(poly(5,-Math.PI/2,W,L,1),H,1);break;
+ case"ring":t=ringM(W,L,P.hueco,H);break;case"esf":t=rv(u=>Math.sin(Math.PI*u),48,W);break;case"semi":t=rv(u=>Math.sqrt(Math.max(0,1-u*u)),40,W/2);break;
+ case"parab":t=rv(u=>Math.sqrt(1-u),40,H);break;case"huevo":t=rv(u=>Math.sin(Math.PI*u)*(1.12-.24*u),48,H);break;case"cono":t=rv(u=>1-u,2,H);break;case"cil":t=rv(u=>1,2,H);break;
+ case"cubo":t=extrude(poly(4,Math.PI/4,W,W),W,1);break;case"pir":t=extrude(poly(P.lados,P.lados==4?Math.PI/4:0,W,L),H,0);break;case"toro":t=torus(W,P.hueco);break;
+ case"caps":{const h=Math.max(H,W);t=rv(u=>{const z=u*h;if(z<R)return Math.sqrt(Math.max(0,1-((R-z)/R)**2));if(z>h-R)return Math.sqrt(Math.max(0,1-((z-(h-R))/R)**2));return 1},64,h);break}}
+ t=new Float32Array(t);return Object.assign({t},bb(t))}
+function rbox(W,L,H,g){const{bw,cols,rows}=P,IX=cols*W+(cols+1)*g,IY=rows*L+(rows+1)*g,cov=P.wall,Hc=bw+H+cov,OX=IX+2*bw,OY=IY+2*bw,t=[];
  const q=(a,b,c,d)=>t.push(...a,...b,...c,...a,...c,...d),wl=(x1,y1,x2,y2,z1,z2)=>q([x1,y1,z1],[x2,y2,z1],[x2,y2,z2],[x1,y1,z2]);
  wl(0,0,OX,0,0,Hc);wl(OX,0,OX,OY,0,Hc);wl(OX,OY,0,OY,0,Hc);wl(0,OY,0,0,0,Hc);q([0,0,0],[0,OY,0],[OX,OY,0],[OX,0,0]);
  const a=bw,b=OX-bw,c=bw,d=OY-bw;wl(a,c,a,d,bw,Hc);wl(a,d,b,d,bw,Hc);wl(b,d,b,c,bw,Hc);wl(b,c,a,c,bw,Hc);q([a,c,bw],[b,c,bw],[b,d,bw],[a,d,bw]);
  q([0,0,Hc],[OX,0,Hc],[b,c,Hc],[a,c,Hc]);q([OX,0,Hc],[OX,OY,Hc],[b,d,Hc],[b,c,Hc]);q([OX,OY,Hc],[0,OY,Hc],[a,d,Hc],[b,d,Hc]);q([0,OY,Hc],[0,0,Hc],[a,c,Hc],[a,d,Hc]);
  if(P.pins){const pr=3,o=g/2+bw,ph=H+cov;[[o,o],[OX-o,o],[OX-o,OY-o],[o,OY-o]].forEach(([px,py])=>{for(let i=0;i<16;i++){const A=i/16*6.2832,B=(i+1)/16*6.2832,
   p1=[px+pr*Math.cos(A),py+pr*Math.sin(A)],p2=[px+pr*Math.cos(B),py+pr*Math.sin(B)];q([p1[0],p1[1],bw],[p2[0],p2[1],bw],[p2[0],p2[1],bw+ph],[p1[0],p1[1],bw+ph]);t.push(px,py,bw+ph,...p1,bw+ph,...p2,bw+ph)}})}
- return{t:new Float32Array(t),OX,OY,Hc,IX,IY,g}}
+ for(let i=0;i<t.length;i+=3){t[i]-=OX/2;t[i+1]-=OY/2}
+ return{t:new Float32Array(t),cx:0,cy:0,sx:OX,sy:OY,Hc,vs:IX*IY*(Hc-bw)}}
+function rast(t,px,py,X0,Y0,c,nx,ny,F){for(let i=0;i<t.length;i+=9){const ax=(t[i]+px-X0)/c,ay=(t[i+1]+py-Y0)/c,bx=(t[i+3]+px-X0)/c,by=(t[i+4]+py-Y0)/c,cx=(t[i+6]+px-X0)/c,cy=(t[i+7]+py-Y0)/c;
+ const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-9)continue;
+ const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(nx-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(ny-1,Math.ceil(Math.max(ay,by,cy)));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const qx=x+.5,qy=y+.5,l1=((by-cy)*(qx-cx)+(cx-bx)*(qy-cy))/d,l2=((cy-ay)*(qx-cx)+(ax-cx)*(qy-cy))/d;if(l1>=0&&l2>=0&&1-l1-l2>=0)F[y*nx+x]=1}}}
+function dist(mk,nx,ny){const D=new Uint32Array(nx*ny);for(let k=0;k<D.length;k++)D[k]=mk[k]?0:1e9;
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x;let d=D[k];if(x>0)d=Math.min(d,D[k-1]+3);if(y>0){d=Math.min(d,D[k-nx]+3);if(x>0)d=Math.min(d,D[k-nx-1]+4);if(x<nx-1)d=Math.min(d,D[k-nx+1]+4)}D[k]=d}
+ for(let y=ny-1;y>=0;y--)for(let x=nx-1;x>=0;x--){const k=y*nx+x;let d=D[k];if(x<nx-1)d=Math.min(d,D[k+1]+3);if(y<ny-1){d=Math.min(d,D[k+nx]+3);if(x<nx-1)d=Math.min(d,D[k+nx+1]+4);if(x>0)d=Math.min(d,D[k+nx-1]+4)}D[k]=d}return D}
+const cen=(W,L,g,i,j)=>[-(P.cols*W+(P.cols-1)*g)/2+W/2+i*(W+g),-(P.rows*L+(P.rows-1)*g)/2+L/2+j*(L+g)];
+function cbox(t,W,L,H,g){const{wall,bw,cols,rows}=P,Hc=bw+H+wall,tab=P.vert?16:0,wx=cols*W+(cols-1)*g,wy=rows*L+(rows-1)*g,m=wall+bw+4,X0=-wx/2-m,Y0=-wy/2-m,X1=wx/2+m+tab+bw,Y1=wy/2+m;
+ let c=P.cell;while((X1-X0)/c>700||(Y1-Y0)/c>700)c*=1.25;
+ const nx=Math.ceil((X1-X0)/c),ny=Math.ceil((Y1-Y0)/c),F=new Uint8Array(nx*ny);
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const[px,py]=cen(W,L,g,i,j);rast(t,px,py,X0,Y0,c,nx,ny,F)}
+ const D1=dist(F,nx,ny),I=new Uint8Array(nx*ny),lim=wall/c*3;let xm=0;
+ for(let k=0;k<I.length;k++)if(D1[k]<=lim){I[k]=1;const x=k%nx;if(x>xm)xm=x}
+ if(tab){const xe=Math.min(nx-1,xm+Math.ceil(tab/c)),hw=Math.ceil(6/c),yc=Math.floor(ny/2);for(let y=Math.max(0,yc-hw);y<=Math.min(ny-1,yc+hw);y++)for(let x=Math.max(0,xm-2);x<=xe;x++)I[y*nx+x]=1}
+ const D2=dist(I,nx,ny),lim2=bw/c*3,h=new Float32Array(nx*ny);let ni=0;
+ for(let k=0;k<h.length;k++){if(D2[k]<=lim2)h[k]=I[k]?bw:Hc;if(I[k])ni++}
+ const o=[],Q=(a,b,cc,d)=>o.push(...a,...b,...cc,...a,...cc,...d);
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x,z=h[k];if(!z)continue;const xa=X0+x*c,xb=xa+c,ya=Y0+y*c,yb=ya+c;
+  Q([xa,ya,z],[xb,ya,z],[xb,yb,z],[xa,yb,z]);Q([xa,ya,0],[xa,yb,0],[xb,yb,0],[xb,ya,0]);
+  const hn=(dx,dy)=>{const X=x+dx,Y=y+dy;return X<0||Y<0||X>=nx||Y>=ny?0:h[Y*nx+X]};
+  let e=hn(1,0);if(e<z)Q([xb,ya,e],[xb,yb,e],[xb,yb,z],[xb,ya,z]);
+  e=hn(-1,0);if(e<z)Q([xa,yb,e],[xa,ya,e],[xa,ya,z],[xa,yb,z]);
+  e=hn(0,1);if(e<z)Q([xb,yb,e],[xa,yb,e],[xa,yb,z],[xb,yb,z]);
+  e=hn(0,-1);if(e<z)Q([xa,ya,e],[xb,ya,e],[xb,ya,z],[xa,ya,z])}
+ return{t:new Float32Array(o),cx:(X0+X1)/2,cy:(Y0+Y1)/2,sx:X1-X0,sy:Y1-Y0,Hc,vs:ni*c*c*(Hc-bw)}}
 function vol(t){let v=0;for(let i=0;i<t.length;i+=9)v+=(t[i]*(t[i+4]*t[i+8]-t[i+5]*t[i+7])-t[i+1]*(t[i+3]*t[i+8]-t[i+5]*t[i+6])+t[i+2]*(t[i+3]*t[i+7]-t[i+4]*t[i+6]))/6;return Math.abs(v)}
 function under(t){let A=0,U=0;for(let i=0;i<t.length;i+=9){const ux=t[i+3]-t[i],uy=t[i+4]-t[i+1],uz=t[i+5]-t[i+2],wx=t[i+6]-t[i],wy=t[i+7]-t[i+1],wz=t[i+8]-t[i+2];
  const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz);if(!l)continue;A+=l;if(nz/l<-.1&&Math.max(t[i+2],t[i+5],t[i+8])>.05)U+=l}return A?U/A:0}
-const pos=(W,L,i,j)=>[P.bw+BX.g+W/2+i*(W+BX.g),P.bw+BX.g+L/2+j*(L+BX.g)];
-// ---- visor ----
+//GEO-END
 const cv=$("#v"),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.5,3000);cam.up.set(0,0,1);
 sc.add(new THREE.HemisphereLight(0xffffff,0x553322,.9));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(1,-1,2);sc.add(dl);
-const grp=new THREE.Group();sc.add(grp);let cen=new THREE.Vector3(),th=.8,ph=1,dist=200,pm=[],bm;
+const grp=new THREE.Group();sc.add(grp);let cen3=new THREE.Vector3(),th=.8,ph=1,dist3=200,pm=[],bm;
 function draw(){const w=cv.clientWidth,h=cv.clientHeight,r=rd.getPixelRatio();if(cv.width!=Math.round(w*r)||cv.height!=Math.round(h*r)){rd.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- cam.position.set(cen.x+dist*Math.sin(ph)*Math.cos(th),cen.y+dist*Math.sin(ph)*Math.sin(th),cen.z+dist*Math.cos(ph));cam.lookAt(cen);rd.render(sc,cam)}
+ cam.position.set(cen3.x+dist3*Math.sin(ph)*Math.cos(th),cen3.y+dist3*Math.sin(ph)*Math.sin(th),cen3.z+dist3*Math.cos(ph));cam.lookAt(cen3);rd.render(sc,cam)}
 const pts=new Map();let pd=0;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};
 cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size==1){th-=(e.clientX-p[0])*.01;ph=Math.min(3,Math.max(.1,ph-(e.clientY-p[1])*.01))}
- pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)dist=Math.max(20,Math.min(2000,dist*pd/d));pd=d}draw()};
-cv.onwheel=e=>{e.preventDefault();dist=Math.max(20,Math.min(2000,dist*(1+e.deltaY*.001)));draw()};
+ pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)dist3=Math.max(20,Math.min(2000,dist3*pd/d));pd=d}draw()};
+cv.onwheel=e=>{e.preventDefault();dist3=Math.max(20,Math.min(2000,dist3*(1+e.deltaY*.001)));draw()};
 document.querySelectorAll("#vt button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#vt button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=+b.dataset.m;show()});
 function show(){pm.forEach(m=>m.visible=mode!=1);if(bm)bm.visible=mode!=0;draw()}
 function geo(t){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(t,3));g.computeVertexNormals();return g}
-function build(){PC=src==0?shapeMesh():src==1?(RAW?norm(RAW):null):(IMGEL?imageMesh():null);
+function build(){vis2();PC=src==0?genFig():src==1?(RAW?norm(RAW):null):(IMGEL?imageMesh():null);
  while(grp.children.length)grp.remove(grp.children[0]);pm=[];bm=null;if(!PC){$("#k").innerHTML="";$("#w").textContent=src==1?"Sube un archivo STL u OBJ.":"Sube una imagen.";draw();return}
- const{t,W,L,H}=PC;BX=box(W,L,H);const gm=geo(t),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5});
- for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gm,mt),[x,y]=pos(W,L,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
- bm=new THREE.Mesh(geo(BX.t),new THREE.MeshStandardMaterial({color:0xEDE3DD,transparent:true,opacity:.4,side:THREE.DoubleSide}));grp.add(bm);
- cen.set(BX.OX/2,BX.OY/2,BX.Hc/2);dist=Math.max(BX.OX,BX.OY,BX.Hc)*2.3;
- const n=P.cols*P.rows,ml=(BX.IX*BX.IY*(BX.Hc-P.bw)-n*vol(t))/1000*1.1,u=under(t);
- $("#k").innerHTML=`<div><span>Pieza</span>${W.toFixed(0)}×${L.toFixed(0)}×${H.toFixed(0)} mm</div><div><span>Cavidades</span>${n}</div><div><span>Silicona (+10 %)</span>${ml.toFixed(0)} ml</div><div><span>Partes A / B (1:1)</span>${(ml/2).toFixed(0)} / ${(ml/2).toFixed(0)} ml</div><div><span>Caja exterior</span>${BX.OX.toFixed(0)}×${BX.OY.toFixed(0)}×${BX.Hc.toFixed(0)} mm</div><div><span>Socavados</span>${(u*100).toFixed(1)} %</div>`;
- $("#w").textContent=u>.02?"Esta forma tiene socavados: un molde abierto exigirá silicona blanda (Shore A 10–20) y desmoldar con cuidado; si es muy marcado conviene un molde partido (próxima versión).":"Sin socavados importantes: el molde abierto de una pieza es adecuado.";show()}
-// ---- exportar ----
+ const{t,W,L,H}=PC,g=P.box=="rect"?Math.max(P.wall,8):P.wall;$("#w").textContent="Calculando…";
+ setTimeout(()=>{BX=P.box=="rect"?rbox(W,L,H,g):cbox(t,W,L,H,g);const gm=geo(t),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5});
+ for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gm,mt),[x,y]=cen(W,L,g,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
+ bm=new THREE.Mesh(geo(BX.t),new THREE.MeshStandardMaterial({color:0xEDE3DD,transparent:true,opacity:.5,side:THREE.DoubleSide}));grp.add(bm);
+ cen3.set(BX.cx,BX.cy,BX.Hc/2);dist3=Math.max(BX.sx,BX.sy,BX.Hc)*2.2;
+ const n=P.cols*P.rows,ml=Math.max(0,BX.vs-n*vol(t))/1000*1.1,u=under(t);
+ $("#k").innerHTML=`<div><span>Pieza</span>${W.toFixed(0)}×${L.toFixed(0)}×${H.toFixed(0)} mm</div><div><span>Cavidades</span>${n}</div><div><span>Silicona (+10 %)</span>${ml.toFixed(0)} ml</div><div><span>Partes A / B (1:1)</span>${(ml/2).toFixed(0)} / ${(ml/2).toFixed(0)} ml</div><div><span>Caja exterior</span>${BX.sx.toFixed(0)}×${BX.sy.toFixed(0)}×${BX.Hc.toFixed(0)} mm</div><div><span>Socavados</span>${(u*100).toFixed(1)} %</div>`;
+ $("#w").textContent=u>.02?"Tiene socavados: un molde abierto exige silicona blanda (Shore A 10–20) y desmoldar con cuidado; si es muy marcado conviene un molde partido (próxima versión).":"Sin socavados importantes: el molde abierto de una pieza es adecuado.";show()},20)}
 function stl(t){const n=t.length/9,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf);dv.setUint32(80,n,true);let o=84;
  for(let k=0;k<n;k++){const v=t.subarray(k*9,k*9+9),ux=v[3]-v[0],uy=v[4]-v[1],uz=v[5]-v[2],wx=v[6]-v[0],wy=v[7]-v[1],wz=v[8]-v[2];
   let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz)||1;[nx/l,ny/l,nz/l].forEach((x,i)=>dv.setFloat32(o+i*4,x,true));for(let i=0;i<9;i++)dv.setFloat32(o+12+i*4,v[i],true);o+=50}return buf}
 function save(name,buf){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"model/stl"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-document.querySelectorAll(".ex button").forEach(b=>b.onclick=()=>{if(!PC)return;const x=b.dataset.x;
+document.querySelectorAll(".ex button").forEach(b=>b.onclick=()=>{if(!PC||!BX)return;const x=b.dataset.x;
  if(x=="caja")save("caja.stl",stl(BX.t));else if(x=="pieza")save("pieza.stl",stl(PC.t));
- else{const{t,W,L}=PC,n=t.length/9,all=new Float32Array(n*9*P.cols*P.rows);let o=0;
-  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const[px,py]=pos(W,L,i,j);for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}}save("maestros.stl",stl(all))}});
-addEventListener("resize",draw);vis();build();
+ else{const{t,W,L}=PC,g=P.box=="rect"?Math.max(P.wall,8):P.wall,all=new Float32Array(t.length*P.cols*P.rows);let o=0;
+  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const[px,py]=cen(W,L,g,i,j);for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}}save("maestros.stl",stl(all))}});
+addEventListener("resize",draw);setSrc(0);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
