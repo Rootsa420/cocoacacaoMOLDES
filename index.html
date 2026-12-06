@@ -18,7 +18,7 @@ main{max-width:680px;margin:auto;padding:10px 12px calc(24px + env(safe-area-ins
 input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);background:var(--cr);font:inherit;margin:4px 0}
 .k{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}.k div{background:var(--cr);border-radius:10px;padding:7px 9px}.k span{opacity:.7;display:block;font-size:11px}
 #w{font-size:13px;margin:8px 2px;color:var(--m)}.ex{display:grid;gap:8px}.ex button{padding:13px;border:0;border-radius:12px;background:var(--o);color:var(--c);font:700 15px system-ui}
-.hid{display:none}small{opacity:.75}
+select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);background:var(--cr);color:var(--c);font:inherit;margin:6px 0}.hid{display:none}small{opacity:.75}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona</span></div></header>
 <main>
@@ -33,7 +33,8 @@ input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(
 <div class="pn"><h2>2 · Tipo de molde</h2>
 <div class="sg" id="bt"><button class="on" data-b="thin">Pared fina</button><button data-b="cont">Contorno</button><button data-b="rect">Bloque</button></div>
 <div class="sg"><button disabled>Placas separadoras y clips (próx.)</button></div>
-<div id="mx"></div></div>
+<div id="mx"></div>
+<select id="ax" class="hid"><option value="0">Corte horizontal (por la altura)</option><option value="1">Corte vertical (plano X)</option><option value="2">Corte vertical (plano Y)</option></select></div>
 <div class="pn"><h2>Resultado</h2><div class="k" id="k"></div><div id="w"></div></div>
 <div class="pn"><h2>3 · Guía para fabricar tu molde</h2><ol id="gd" style="padding-left:20px;margin:4px 0;font-size:13px"></ol></div>
 <div class="ex"><button data-x="contramolde">Contramolde para imprimir (contramolde.stl)</button><button data-x="maestros">Piezas maestras para imprimir (maestros.stl)</button><button data-x="caja">Caja de colada para imprimir (caja.stl)</button><button data-x="pieza">Una sola pieza, de referencia (pieza.stl)</button></div>
@@ -42,8 +43,8 @@ input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50};
-let src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null;
+const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0};
+let src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null,VD=null;
 const LF=["circ","cuad","rom","tri","pol","star","ring","pir"];
 const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)",10,120,1,"mm","",()=>src==0&&LF.includes(P.fig)],
 ["pm","H","Alto (Z)",3,80,1,"mm","",()=>src==0&&!["esf","semi","cubo","toro"].includes(P.fig)],
@@ -51,14 +52,15 @@ const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)
 ["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
 ["pm","imgW","Ancho imagen",20,150,1,"mm","",()=>src==2],["pm","imgRel","Relieve máx.",.5,8,.5,"mm","",()=>src==2],["pm","imgBase","Base",1,6,.5,"mm","",()=>src==2],["pm","res","Detalle",60,180,10,"","",()=>src==2],["pm","inv","Lo oscuro sube",0,1,1,"","c",()=>src==2],
 ["mx","cols","Columnas",1,6,1,"","",()=>1],["mx","rows","Filas",1,6,1,"","",()=>1],["mx","wall","Grosor silicona",3,20,.5,"mm","",()=>1],["mx","bw","Pared de caja",1.5,4,.5,"mm","",()=>1],
-["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Altura de corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
+["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
 const RW=[];let tm;
 D.forEach(([g,k,l,mn,mx,st,u,ty,f])=>{const r=document.createElement("div");r.className="r";
  r.innerHTML=ty?`<label>${l}</label><input type="checkbox"><span></span>`:`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}"><b></b>`;
  const i=r.querySelector("input"),b=r.querySelector("b");const sh=()=>{if(ty)i.checked=!!P[k];else{i.value=P[k];b.textContent=P[k]+(u?" "+u:"")}};sh();
  i.oninput=()=>{P[k]=ty?+i.checked:+i.value;sh();clearTimeout(tm);tm=setTimeout(k=='sep'||k=='corte'?show:build,150)};$("#"+g).appendChild(r);RW.push({sh,f})});
 const vis=()=>RW.forEach(o=>o.r=0)||RW.forEach((o,n)=>{});
-function vis2(){RW.forEach((o,n)=>document.querySelectorAll(".r")[n].classList.toggle("hid",!o.f()))}
+function vis2(){RW.forEach((o,n)=>document.querySelectorAll(".r")[n].classList.toggle("hid",!o.f()));$("#ax").classList.toggle("hid",!(P.box=="thin"&&P.split))}
+$("#ax").onchange=e=>{P.ax=+e.target.value;build()};
 const DEF={circ:[40,40,15],cuad:[40,40,15],rom:[40,40,15],tri:[40,40,15],pol:[40,40,15],star:[50,50,12],ring:[50,50,10],esf:[40,40,40],semi:[40,40,20],parab:[40,40,25],huevo:[35,35,48],cono:[40,40,40],cil:[30,30,30],cubo:[35,35,35],pir:[40,40,35],toro:[50,50,17],caps:[25,25,60]};
 const FG=[["circ","Círculo","M12 3a9 9 0 1 0 .01 0Z"],["cuad","Cuadrado","M4 4h16v16H4Z"],["rom","Rombo","M12 2l10 10-10 10L2 12Z"],["tri","Triángulo","M12 3l10 18H2Z"],["pol","Polígono","M12 2l8.7 5v10L12 22l-8.7-5V7Z"],["star","Estrella","M12 2l3 7 7 .6-5.3 4.7 1.7 7.2L12 17.6 5.6 21.5l1.7-7.2L2 9.6 9 9Z"],["ring","Anillo","M12 3a9 9 0 1 0 .01 0ZM12 8a4 4 0 1 1-.01 0Z"],
 ["esf","Esfera","M12 3a9 9 0 1 0 .01 0Z"],["semi","Media esfera","M3 17a9 9 0 0 1 18 0Z"],["parab","Paraboloide","M4 20C4 8 9 4 12 4s8 4 8 16Z"],["huevo","Huevo","M12 2c5 0 8 8 8 13a8 8 0 0 1-16 0C4 10 7 2 12 2Z"],["cono","Cono","M12 3l8 15c0 2-4 3-8 3s-8-1-8-3Z"],
@@ -173,6 +175,10 @@ function silMesh(G,t,W,L,g,Hc){const{X0,Y0,c,nx,ny,F,I}=G,bw=P.bw,o=[],Q=(a,b,d,
    if(nb(0,1))Q([xb,yb,bw],[xa,yb,bw],[xa,yb,Hc],[xb,yb,Hc]);if(nb(0,-1))Q([xa,ya,bw],[xb,ya,bw],[xb,ya,Hc],[xa,ya,Hc])}}
  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const[px,py]=cen(W,L,g,i,j);for(let k=0;k<t.length;k+=9)o.push(t[k]+px,t[k+1]+py,t[k+2]+bw,t[k+6]+px,t[k+7]+py,t[k+8]+bw,t[k+3]+px,t[k+4]+py,t[k+5]+bw)}
  return new Float32Array(o)}
+function rotAx(t,ax){const o=new Float32Array(t.length);let x0=1e30,x1=-1e30,y0=1e30,y1=-1e30,z0=1e30;
+ for(let i=0;i<t.length;i+=3){const x=t[i],y=t[i+1],z=t[i+2],a=ax==1?z:x,b=ax==1?y:z,c=ax==1?-x:-y;o[i]=a;o[i+1]=b;o[i+2]=c;
+  if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b;if(c<z0)z0=c}
+ for(let i=0;i<o.length;i+=3){o[i]-=(x0+x1)/2;o[i+1]-=(y0+y1)/2;o[i+2]-=z0}return o}
 function clipHalf(t,zs,up){const o=[],sg=[],sd=v=>up?v[2]-zs:zs-v[2];
  for(let i=0;i<t.length;i+=9){const T=[[t[i],t[i+1],t[i+2]],[t[i+3],t[i+4],t[i+5]],[t[i+6],t[i+7],t[i+8]]],R=[];let I1=null,I2=null;
   for(let k=0;k<3;k++){const A=T[k],B=T[(k+1)%3],da=sd(A),db=sd(B);if(da>=0)R.push(A);
@@ -239,7 +245,7 @@ function show(){if(!BX)return;if(!BX.thin&&mode>3)mode=3;const m=mode,bw=P.bw,sp
  const pl=BX.thin&&P.corte?[new THREE.Plane(new THREE.Vector3(0,-1,0),0)]:null;rd.localClippingEnabled=true;
  grp.children.forEach(o=>{if(o.material&&o.material.clippingPlanes!==pl){o.material.clippingPlanes=pl;o.material.needsUpdate=true}});
  if(m==3)cen3.set(BX.cx,-BX.cy,BX.thin?BX.Hs/2:(BX.Hc-bw)/2);else cen3.set(BX.cx,BX.cy,BX.thin&&m==5?(BX.Hc+2*sp)/2:BX.Hc/2);draw()}
-function buildThin(t,W,L,H,g){let V=[t],Hm=H;if(P.split){const zs=H*P.zs/100+1e-4,A=clipHalf(t,zs,true),B=clipHalf(t,zs,false);for(let i=2;i<A.length;i+=3)A[i]-=zs;for(let i=0;i<B.length;i+=3){B[i+1]=-B[i+1];B[i+2]=zs-B[i+2]}V=[A,B];Hm=Math.max(H-zs,zs)}VR=V;
+function buildThin(t,W,L,H,g){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=q.W;L=q.L;H=q.H}VD=[W,L];let V=[t],Hm=H;if(P.split){const zs=H*P.zs/100+1e-4,A=clipHalf(t,zs,true),B=clipHalf(t,zs,false);for(let i=2;i<A.length;i+=3)A[i]-=zs;for(let i=0;i<B.length;i+=3){B[i+1]=-B[i+1];B[i+2]=zs-B[i+2]}V=[A,B];Hm=Math.max(H-zs,zs)}VR=V;
  const R=thin(V,W,L,Hm,g);BX=R;const gms=V.map(geo),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5}),
  mk=(s,col,op)=>new THREE.Mesh(geo(s),new THREE.MeshStandardMaterial({color:col,roughness:.7,side:THREE.DoubleSide,transparent:!!op,opacity:op||1}));
  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gms[(i+j)%V.length],mt),[x,y]=cen(W,L,g,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
@@ -281,7 +287,7 @@ function save(name,buf){const a=document.createElement("a");a.href=URL.createObj
 document.querySelectorAll(".ex button").forEach(b=>b.onclick=()=>{if(!PC||!BX)return;const x=b.dataset.x;
  if(x=="contramolde"){if(!BX.cm){$("#w").textContent="El contramolde solo se genera en el modo Pared fina.";return}save("contramolde.stl",stl(flipC(BX.cm,BX.Zt)));return}
  if(x=="caja")save("caja.stl",stl(BX.t));else if(x=="pieza")save("pieza.stl",stl(PC.t));
- else{const{W,L}=PC,g=gap(),V=(BX.thin&&VR)||[PC.t],pl=[];let tot=0;
+ else{const W=BX.thin&&VD?VD[0]:PC.W,L=BX.thin&&VD?VD[1]:PC.L,g=gap(),V=(BX.thin&&VR)||[PC.t],pl=[];let tot=0;
   for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const t=V[(i+j)%V.length];tot+=t.length;pl.push([t,...cen(W,L,g,i,j)])}
   const all=new Float32Array(tot);let o=0;pl.forEach(([t,px,py])=>{for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}});save("maestros.stl",stl(all))}});
 addEventListener("resize",draw);setSrc(0);
