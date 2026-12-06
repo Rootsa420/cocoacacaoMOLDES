@@ -43,16 +43,16 @@ select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);backg
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0,rad:0,rc:0,qe:.5};
+const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0,rad:0,rc:0,qe:.5,seal:1,rtop:1};
 let src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null,VD=null;
 const LF=["circ","cuad","rom","tri","pol","star","ring","pir"];
 const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)",10,120,1,"mm","",()=>src==0&&LF.includes(P.fig)],
 ["pm","H","Alto (Z)",3,80,1,"mm","",()=>src==0&&!["esf","semi","cubo","toro"].includes(P.fig)],
 ["pm","lados","Lados",3,12,1,"","",()=>src==0&&["pol","pir"].includes(P.fig)],["pm","hueco","Hueco interior",10,90,5,"%","",()=>src==0&&["ring","toro"].includes(P.fig)],
-["pm","rad","Redondeo de aristas",0,30,.5,"mm","",()=>src==0&&["cuad","rom","tri","pol","star","cubo","pir"].includes(P.fig)],["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
+["pm","rad","Redondeo de aristas",0,30,.5,"mm","",()=>src==0&&["cuad","rom","tri","pol","star","cubo","pir"].includes(P.fig)],["pm","rtop","Redondear borde superior",0,1,1,"","c",()=>src==0&&["cuad","rom","tri","pol","cubo"].includes(P.fig)&&P.rad>0],["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
 ["pm","imgW","Ancho imagen",20,150,1,"mm","",()=>src==2],["pm","imgRel","Relieve máx.",.5,8,.5,"mm","",()=>src==2],["pm","imgBase","Base",1,6,.5,"mm","",()=>src==2],["pm","res","Detalle",60,180,10,"","",()=>src==2],["pm","inv","Lo oscuro sube",0,1,1,"","c",()=>src==2],
 ["mx","cols","Columnas",1,6,1,"","",()=>1],["mx","rows","Filas",1,6,1,"","",()=>1],["mx","wall","Grosor silicona",3,20,.5,"mm","",()=>1],["mx","bw","Pared de caja",1.5,4,.5,"mm","",()=>1],
-["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","rc","Redondeo del molde",0,30,.5,"mm","",()=>P.box=="thin"],["mx","qe","Calidad de exportación",.25,1,.25,"mm","",()=>1],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
+["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","rc","Redondeo del molde",0,30,.5,"mm","",()=>P.box=="thin"],["mx","qe","Calidad de exportación",.25,1,.25,"mm","",()=>1],["mx","seal","Sellar huecos y base",0,1,1,"","c",()=>P.box=="thin"],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
 const RW=[];let tm,tf;
 D.forEach(([g,k,l,mn,mx,st,u,ty,f])=>{const r=document.createElement("div");r.className="r";
  r.innerHTML=ty?`<label>${l}</label><input type="checkbox"><span></span>`:`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}"><b></b>`;
@@ -108,7 +108,16 @@ function roundPoly(p,r,K){const n=p.length,o=[];for(let i=0;i<n;i++){const V=p[i
   const tn=Math.tan(th/2),tt=Math.min(r/tn,la/2,lb/2),rr=tt*tn,bx=ux+wx,by=uy+wy,bl=Math.hypot(bx,by),cx=V[0]+bx/bl*rr/Math.sin(th/2),cy=V[1]+by/bl*rr/Math.sin(th/2);
   let a1=Math.atan2(V[1]+uy*tt-cy,V[0]+ux*tt-cx),a2=Math.atan2(V[1]+wy*tt-cy,V[0]+wx*tt-cx),d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
   for(let k=0;k<=K;k++){const a=a1+d*k/K;o.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}}return o}
-function extrude(p,H,ts){if(P.rad>0&&p.length<=40)p=roundPoly(p,P.rad,QUAL?14:7);const t=[],n=p.length,T=(a,b,c)=>t.push(...a,...b,...c);
+const cvx=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],c=p[(i+2)%p.length],z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(z)<1e-9)continue;if(s&&Math.sign(z)!=s)return false;s=Math.sign(z)}return true};
+function arcsOf(p,r){const n=p.length,o=[];for(let i=0;i<n;i++){const V=p[i],A=p[(i+n-1)%n],B=p[(i+1)%n];let ux=A[0]-V[0],uy=A[1]-V[1],wx=B[0]-V[0],wy=B[1]-V[1];const la=Math.hypot(ux,uy),lb=Math.hypot(wx,wy);ux/=la;uy/=la;wx/=lb;wy/=lb;
+  const th=Math.acos(Math.max(-1,Math.min(1,ux*wx+uy*wy))),tn=Math.tan(th/2),tt=Math.min(r/tn,la/2,lb/2),rr=tt*tn,bx=ux+wx,by=uy+wy,bl=Math.hypot(bx,by),cx=V[0]+bx/bl*rr/Math.sin(th/2),cy=V[1]+by/bl*rr/Math.sin(th/2);
+  const a1=Math.atan2(V[1]+uy*tt-cy,V[0]+ux*tt-cx),a2=Math.atan2(V[1]+wy*tt-cy,V[0]+wx*tt-cx);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;o.push([cx,cy,a1,d,rr])}return o}
+function extrudeR(p,H,r,K){const ar=arcsOf(p,r),rf=Math.min(r,H*.9),t=[],T=(a,b,c)=>{const x=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),y=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]),z=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(x*x+y*y+z*z>1e-12)t.push(...a,...b,...c)};
+ const ring=(dl,z)=>{const o=[];ar.forEach(([cx,cy,a1,d,rr])=>{const q=Math.max(0,rr-dl);for(let k=0;k<=K;k++){const a=a1+d*k/K;o.push([cx+q*Math.cos(a),cy+q*Math.sin(a),z])}});return o};
+ const R=[ring(0,0),ring(0,H-rf)];for(let s=1;s<=8;s++){const f=s/8*Math.PI/2;R.push(ring(rf*(1-Math.cos(f)),H-rf+rf*Math.sin(f)))}
+ for(let l=0;l+1<R.length;l++){const a=R[l],b=R[l+1],m=a.length;for(let i=0;i<m;i++){const j=(i+1)%m;T(a[i],a[j],b[j]);T(a[i],b[j],b[i])}}
+ const f0=R[0],f1=R[R.length-1];for(let i=0;i<f0.length;i++){const j=(i+1)%f0.length;T([0,0,0],f0[j],f0[i]);T([0,0,H],f1[i],f1[j])}return t}
+function extrude(p,H,ts){if(P.rad>0&&P.rtop&&ts==1&&p.length<=12&&cvx(p))return extrudeR(p,H,P.rad,QUAL?14:7);if(P.rad>0&&p.length<=40)p=roundPoly(p,P.rad,QUAL?14:7);const t=[],n=p.length,T=(a,b,c)=>t.push(...a,...b,...c);
  for(let k=0;k<n;k++){const a=p[k],b=p[(k+1)%n],A=[a[0],a[1],0],B=[b[0],b[1],0];
   if(ts>0){const a2=[a[0]*ts,a[1]*ts,H],b2=[b[0]*ts,b[1]*ts,H];T(A,B,b2);T(A,b2,a2);T([0,0,H],a2,b2)}else T(A,B,[0,0,H]);
   T([0,0,0],B,A)}return t}
@@ -195,11 +204,11 @@ function clipHalf(t,zs,up){const o=[],sg=[],sd=v=>up?v[2]-zs:zs-v[2];
   for(let k=1;k+1<R.length;k++)o.push(...R[0],...R[k],...R[k+1]);if(I1&&I2)sg.push([I1,I2])}
  let cx=0,cy=0;sg.forEach(([a,b])=>{cx+=a[0]+b[0];cy+=a[1]+b[1]});cx/=2*sg.length||1;cy/=2*sg.length||1;
  sg.forEach(([a,b])=>o.push(cx,cy,zs,...b,...a));return new Float32Array(o)}
-function rastZ(t,px,py,X0,Y0,c,nx,ny,hz){for(let i=0;i<t.length;i+=9){const ax=(t[i]+px-X0)/c,ay=(t[i+1]+py-Y0)/c,bx=(t[i+3]+px-X0)/c,by=(t[i+4]+py-Y0)/c,cx=(t[i+6]+px-X0)/c,cy=(t[i+7]+py-Y0)/c;
+function rastZ(t,px,py,X0,Y0,c,nx,ny,hz,lz){for(let i=0;i<t.length;i+=9){const ax=(t[i]+px-X0)/c,ay=(t[i+1]+py-Y0)/c,bx=(t[i+3]+px-X0)/c,by=(t[i+4]+py-Y0)/c,cx=(t[i+6]+px-X0)/c,cy=(t[i+7]+py-Y0)/c;
  const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-9)continue;
  const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(nx-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(ny-1,Math.ceil(Math.max(ay,by,cy)));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const qx=x+.5,qy=y+.5,l1=((by-cy)*(qx-cx)+(cx-bx)*(qy-cy))/d,l2=((cy-ay)*(qx-cx)+(ax-cx)*(qy-cy))/d,l3=1-l1-l2;
-  if(l1>=0&&l2>=0&&l3>=0){const z=l1*t[i+2]+l2*t[i+5]+l3*t[i+8],k=y*nx+x;if(z>hz[k])hz[k]=z}}}}
+  if(l1>=0&&l2>=0&&l3>=0){const z=l1*t[i+2]+l2*t[i+5]+l3*t[i+8],k=y*nx+x;if(z>hz[k])hz[k]=z;if(lz&&z<lz[k])lz[k]=z}}}}
 function blocks(b,t,nx,ny,X0,Y0,c){const o=[],Q=(p,q,r,s)=>o.push(...p,...q,...r,...p,...r,...s),has=k=>t[k]-b[k]>1e-4;
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x;if(!has(k))continue;const xa=X0+x*c,xb=xa+c,ya=Y0+y*c,yb=ya+c,z1=b[k],z2=t[k];
   Q([xa,ya,z2],[xb,ya,z2],[xb,yb,z2],[xa,yb,z2]);Q([xa,ya,z1],[xa,yb,z1],[xb,yb,z1],[xb,ya,z1]);
@@ -211,8 +220,8 @@ function blocks(b,t,nx,ny,X0,Y0,c){const o=[],Q=(p,q,r,s)=>o.push(...p,...q,...r
 function thin(V,W,L,H,g){const d=P.wall,bw=P.bw,cols=P.cols,rows=P.rows,cl=4,fm=6,nr=P.ribs,wx=cols*W+(cols-1)*g,wy=rows*L+(rows-1)*g,hx=wx/2+d+fm,hy=wy/2+d+fm,ox=hx+d+bw+cl+bw,oy=hy+d+bw+cl+bw;
  const rc=Math.min(P.rc,hx,hy),rr=(ax,ay,a,b,r)=>{r=Math.min(r,a,b);const qx=ax-(a-r),qy=ay-(b-r);return ax<a&&ay<b&&(qx<=0||qy<=0||Math.hypot(qx,qy)<r)};
  let c=QUAL||(FAST?Math.max(P.cell,2):P.cell);while(2*ox/c>560||2*oy/c>560)c*=1.25;
- const nx=Math.ceil(2*ox/c),ny=Math.ceil(2*oy/c),n=nx*ny,X0=-nx*c/2,Y0=-ny*c/2,hz=new Float32Array(n).fill(-1),cs=[];
- for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const[px,py]=cen(W,L,g,i,j);cs.push([px,py]);rastZ(V[(i+j)%V.length],px,py,X0,Y0,c,nx,ny,hz)}
+ const nx=Math.ceil(2*ox/c),ny=Math.ceil(2*oy/c),n=nx*ny,X0=-nx*c/2,Y0=-ny*c/2,hz=new Float32Array(n).fill(-1),lz=new Float32Array(n).fill(1e9),cs=[],fst=[];
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const[px,py]=cen(W,L,g,i,j);cs.push([px,py]);const vi=(i+j)%V.length;if(fst[vi]===undefined)fst[vi]=cs.length-1;rastZ(V[vi],px,py,X0,Y0,c,nx,ny,hz,lz)}
  const de=d+.35*c,r=Math.ceil(de/c),of=[];for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){const q=Math.hypot(u,v)*c;if(q<=de)of.push([u,v,Math.sqrt(de*de-q*q)])}
  const H3=new Float32Array(n).fill(-1);let mx=0;
  for(let y=r;y<ny-r;y++)for(let x=r;x<nx-r;x++){let m=-1;for(const o of of){const z=hz[(y+o[1])*nx+x+o[0]];if(z>=0&&z+o[2]>m)m=z+o[2]}H3[y*nx+x]=m;if(m>mx)mx=m}
@@ -231,7 +240,12 @@ function thin(V,W,L,H,g){const d=P.wall,bw=P.bw,cols=P.cols,rows=P.rows,cl=4,fm=
  const hole=(X,Y,rad)=>{const rr=Math.ceil(rad/c),x0=Math.floor((X-X0)/c),y0=Math.floor((Y-Y0)/c);for(let v=-rr;v<=rr;v++)for(let u=-rr;u<=rr;u++){const xi=x0+u,yi=y0+v;if(Math.hypot(u,v)*c<=rad&&xi>=0&&yi>=0&&xi<nx&&yi<ny){const k=yi*nx+xi;ct[k]=cb[k]}}};
  cs.forEach(p=>{let b=-1,ax=0,ay=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const X=X0+(x+.5)*c,Y=Y0+(y+.5)*c;if(Math.abs(X-p[0])<W/2+d&&Math.abs(Y-p[1])<L/2+d&&H3[y*nx+x]>b){b=H3[y*nx+x];ax=X;ay=Y}}hole(ax,ay,1.5)});
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>hole(a*(hx+d/2-rc*.3),b*(hy+d/2-rc*.3),1.2));hole(hx-3,0,2.5);
- return{thin:1,t:blocks(kb,kt,nx,ny,X0,Y0,c),sil:blocks(sb,st,nx,ny,X0,Y0,c),cm:blocks(cb,ct,nx,ny,X0,Y0,c),cx:0,cy:0,sx:2*ox,sy:2*oy,Hc:bw+Zt,Hs:Zw,Zt,vs,c,mx}}
+ const fb=new Float32Array(n),ft=new Float32Array(n);let nf=0;if(P.seal)for(let k=0;k<n;k++)if(hz[k]>=0&&lz[k]<1e8&&lz[k]>.3){ft[k]=lz[k];nf++}
+ let und=0;V.forEach((v,vi)=>{const[qx,qy]=cs[fst[vi]];let A=0,U=0;for(let i=0;i<v.length;i+=9){const ux=v[i+3]-v[i],uy=v[i+4]-v[i+1],uz=v[i+5]-v[i+2],wx=v[i+6]-v[i],wy=v[i+7]-v[i+1],wz=v[i+8]-v[i+2],
+  nx_=uy*wz-uz*wy,ny_=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx_,ny_,nz);if(!l)continue;A+=l;const zc=(v[i+2]+v[i+5]+v[i+8])/3;
+  if(nz/l<-.1&&Math.max(v[i+2],v[i+5],v[i+8])>.05){if(P.seal){const xi=Math.floor(((v[i]+v[i+3]+v[i+6])/3+qx-X0)/c),yi=Math.floor(((v[i+1]+v[i+4]+v[i+7])/3+qy-Y0)/c),kk=yi*nx+xi;if(!(lz[kk]<1e8&&zc<=lz[kk]+.6))U+=l}else U+=l}}
+  und=Math.max(und,A?U/A:0)});
+ return{thin:1,und,fill:nf?blocks(fb,ft,nx,ny,X0,Y0,c):new Float32Array(0),t:blocks(kb,kt,nx,ny,X0,Y0,c),sil:blocks(sb,st,nx,ny,X0,Y0,c),cm:blocks(cb,ct,nx,ny,X0,Y0,c),cx:0,cy:0,sx:2*ox,sy:2*oy,Hc:bw+Zt,Hs:Zw,Zt,vs,c,mx}}
 function decim(t){const mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];for(let i=0;i<t.length;i++){const a=i%3;if(t[i]<mn[a])mn[a]=t[i];if(t[i]>mx[a])mx[a]=t[i]}
  const c=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/150||1,m=new Map(),S=[];
  const kk=i=>{const k=Math.round((t[i]-mn[0])/c)+1024*Math.round((t[i+1]-mn[1])/c)+1048576*Math.round((t[i+2]-mn[2])/c);let j=m.get(k);if(j===undefined){j=S.length;m.set(k,j);S.push([0,0,0,0])}const s=S[j];s[0]+=t[i];s[1]+=t[i+1];s[2]+=t[i+2];s[3]++;return j};
@@ -265,11 +279,11 @@ function buildThin(t,W,L,H,g){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=
  const R=thin(V,W,L,Hm,g);BX=R;const gms=V.map(v=>geo(prev(v))),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5}),
  mk=(s,col,op)=>new THREE.Mesh(geo(s),new THREE.MeshStandardMaterial({color:col,roughness:.7,side:THREE.DoubleSide,transparent:!!op,opacity:op||1}));
  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gms[(i+j)%V.length],mt),[x,y]=cen(W,L,g,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
- bm=mk(R.t,0x70472D,.45);sm=mk(R.sil,0x3B7DD8);sm.rotation.x=Math.PI;sm.position.z=R.Hs;sd=new THREE.Mesh(sm.geometry,sm.material);cmm=mk(R.cm,0xEDE3DD);[bm,sm,sd,cmm].forEach(o=>grp.add(o));
- dist3=Math.max(R.sx,R.sy,R.Hc)*2.4;const n=P.cols*P.rows,ml=R.vs/1000*1.1,u=Math.max(...V.map(under)),half=(ml/2).toFixed(0);
+ bm=mk(R.t,0x70472D,.45);if(R.fill.length){const fl=mk(R.fill,0xB58E2C);fl.position.z=P.bw;grp.add(fl);pm.push(fl)}sm=mk(R.sil,0x3B7DD8);sm.rotation.x=Math.PI;sm.position.z=R.Hs;sd=new THREE.Mesh(sm.geometry,sm.material);cmm=mk(R.cm,0xEDE3DD);[bm,sm,sd,cmm].forEach(o=>grp.add(o));
+ dist3=Math.max(R.sx,R.sy,R.Hc)*2.4;const n=P.cols*P.rows,ml=R.vs/1000*1.1,u=R.und,half=(ml/2).toFixed(0);
  $("#k").innerHTML=`<div><span>Pieza</span>${W.toFixed(0)}×${L.toFixed(0)}×${H.toFixed(0)} mm</div><div><span>Cavidades</span>${n}</div><div><span>Silicona (+10 %)</span>${ml.toFixed(0)} ml</div><div><span>Partes A / B (1:1)</span>${half} / ${half} ml</div><div><span>Caja exterior</span>${R.sx.toFixed(0)}×${R.sy.toFixed(0)}×${R.Hc.toFixed(0)} mm</div><div><span>Pared de cúpula</span>${P.wall} mm</div>`;
  $("#w").textContent=u>.02?"Esta forma tiene socavados ("+(u*100).toFixed(0)+" %): el modo Pared fina solo calcula bien piezas que se ven completas desde arriba. Usa «Contorno» o espera el molde partido.":"Pared fina de mínimo "+P.wall+" mm (con un margen de 0,35 celdas) en cuadrícula de "+R.c+" mm. Baja «Detalle» para más precisión."+(P.split?" Mitades A (superior) y B (inferior) alternadas: une una A con una B para cada pieza completa.":"");
- $("#gd").innerHTML=`<li>Imprime <b>maestros.stl</b> y <b>caja.stl</b> juntos (las piezas quedan fijas en la base) y <b>contramolde.stl</b>, que ya sale volteado: cara plana sobre la cama, sin soportes.</li>
+ $("#gd").innerHTML=`<li>Imprime <b>maestros.stl</b> y <b>caja.stl</b> juntos (las piezas quedan fijas en la base${R.fill.length?", con el relleno de los huecos bajo la pieza":""}) y <b>contramolde.stl</b>, que ya sale volteado: cara plana sobre la cama, sin soportes.</li>
 <li>Lija y sella las piezas (barniz o epoxi): el PLA y algunas resinas impiden que cure la silicona de platino.</li>
 <li>Pon el contramolde dentro de la caja, sobre las piezas, ${P.pins?"encajando en los 4 pines de las esquinas":"apoyado en el piso"}.</li>
 <li>Prepara <b>${ml.toFixed(0)} ml</b> de silicona de platino grado alimenticio muy fluida (Shore A 10–30): ${half} ml de A y ${half} ml de B si es 1:1. Mezcla despacio y desgasifica si puedes.</li>
@@ -314,7 +328,7 @@ document.querySelectorAll(".ex button").forEach(b=>b.onclick=async()=>{if(!PC||!
  const R=h.R;if(x=="contramolde"){if(!R.cm){w.textContent="El contramolde solo se genera en el modo Pared fina.";return}save("contramolde.stl",stl(flipC(R.cm,R.Zt)))}
  else if(x=="caja")save("caja.stl",stl(R.t));else if(x=="pieza")save("pieza.stl",stl(h.pc.t));
  else{const V=P.box=="thin"?h.V:[h.pc.t],pl=[];let tot=0;for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const t=V[(i+j)%V.length];tot+=t.length;pl.push([t,...cen(h.W,h.L,h.g,i,j)])}
-  const all=new Float32Array(tot);let o=0;pl.forEach(([t,px,py])=>{for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}});save("maestros.stl",stl(all))}
+  const all=new Float32Array(tot+(R.fill?R.fill.length:0));let o=0;pl.forEach(([t,px,py])=>{for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}});if(R.fill)for(let k=0;k<R.fill.length;k+=3){all[o++]=R.fill[k];all[o++]=R.fill[k+1];all[o++]=R.fill[k+2]+P.bw}save("maestros.stl",stl(all))}
  w.textContent="Exportado en alta calidad (celda "+P.qe+" mm, figuras con más segmentos)."});
 addEventListener("resize",draw);setSrc(0);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
