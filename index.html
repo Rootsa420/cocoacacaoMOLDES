@@ -8,9 +8,9 @@
 header{background:var(--b);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;display:flex;align-items:center;gap:10px}
 header img{width:40px;height:40px;border-radius:10px}header b{font-size:18px}header span{display:block;font-size:12px;opacity:.85}
 main{max-width:680px;margin:auto;padding:10px 12px calc(24px + env(safe-area-inset-bottom,0px))}
-#v{width:100%;height:38vh;min-height:240px;border-radius:14px;background:radial-gradient(#3b2a22,#150e0b);touch-action:none;display:block}
+#v{width:100%;height:34vh;min-height:200px;border-radius:14px;background:radial-gradient(#3b2a22,#150e0b);touch-action:none;display:block}
 .sg{display:flex;gap:6px;margin:8px 0}.sg button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--g);background:var(--w);color:var(--c);font:inherit}
-.sg button.on{background:var(--o);border-color:var(--o);font-weight:700}.sg button:disabled{opacity:.45}#vt{flex-wrap:wrap}#vt button{flex:1 0 30%}
+.sg button.on{background:var(--o);border-color:var(--o);font-weight:700}.sg button:disabled{opacity:.45}#vw{position:sticky;top:0;z-index:5;background:var(--cr);padding:6px 0 2px}#vt{flex-wrap:nowrap;overflow-x:auto;margin:6px 0 2px}#vt button{flex:0 0 auto;padding:6px 12px;font-size:13px}
 .pn{background:var(--w);border:1px solid #d9c9bd;border-radius:14px;padding:10px 12px;margin:10px 0}.pn h2{font-size:14px;margin:0 0 6px;color:var(--b)}
 .r{display:grid;grid-template-columns:128px 1fr 62px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.r input[type=range]{width:100%;accent-color:var(--o)}.r b{text-align:right}
 .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.gr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid #d9c9bd;border-radius:10px;background:var(--cr);font-size:11px;color:var(--c)}
@@ -22,12 +22,12 @@ select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);backg
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona</span></div></header>
 <main>
-<canvas id="v"></canvas>
-<div class="sg" id="vt"><button class="on" data-m="5">Despiece</button><button data-m="3">Molde final</button><button data-m="4">Contramolde</button><button data-m="2">Armado</button><button data-m="1">Caja</button><button data-m="0">Maestros</button></div>
+<div id="vw"><canvas id="v"></canvas>
+<div class="sg" id="vt"><button class="on" data-m="5">Despiece</button><button data-m="3">Molde final</button><button data-m="4">Contramolde</button><button data-m="2">Armado</button><button data-m="1">Caja</button><button data-m="0">Maestros</button></div></div>
 <div class="pn"><h2>1 · Origen de la pieza</h2>
 <div class="sg" id="sg"><button class="on" data-s="0">Figuras</button><button data-s="1">Archivo 3D</button><button data-s="2">Imagen plana</button></div>
 <div id="s0"><div class="gr" id="gr"></div></div>
-<div id="s1" class="hid"><input type="file" id="f3" accept=".stl,.obj"><small>STL (binario o ASCII) u OBJ. Se centra y apoya sobre la base.</small></div>
+<div id="s1" class="hid"><input type="file" id="f3"><small>STL (binario o ASCII) u OBJ. Se centra y apoya sobre la base.</small></div>
 <div id="s2" class="hid"><input type="file" id="fi" accept="image/*"><small>Lo claro u oscuro se convierte en relieve (altura).</small></div>
 <div id="pm"></div></div>
 <div class="pn"><h2>2 · Tipo de molde</h2>
@@ -43,21 +43,21 @@ select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);backg
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0};
+const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0,rad:0,rc:0,qe:.5};
 let src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null,VD=null;
 const LF=["circ","cuad","rom","tri","pol","star","ring","pir"];
 const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)",10,120,1,"mm","",()=>src==0&&LF.includes(P.fig)],
 ["pm","H","Alto (Z)",3,80,1,"mm","",()=>src==0&&!["esf","semi","cubo","toro"].includes(P.fig)],
 ["pm","lados","Lados",3,12,1,"","",()=>src==0&&["pol","pir"].includes(P.fig)],["pm","hueco","Hueco interior",10,90,5,"%","",()=>src==0&&["ring","toro"].includes(P.fig)],
-["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
+["pm","rad","Redondeo de aristas",0,30,.5,"mm","",()=>src==0&&["cuad","rom","tri","pol","star","cubo","pir"].includes(P.fig)],["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
 ["pm","imgW","Ancho imagen",20,150,1,"mm","",()=>src==2],["pm","imgRel","Relieve máx.",.5,8,.5,"mm","",()=>src==2],["pm","imgBase","Base",1,6,.5,"mm","",()=>src==2],["pm","res","Detalle",60,180,10,"","",()=>src==2],["pm","inv","Lo oscuro sube",0,1,1,"","c",()=>src==2],
 ["mx","cols","Columnas",1,6,1,"","",()=>1],["mx","rows","Filas",1,6,1,"","",()=>1],["mx","wall","Grosor silicona",3,20,.5,"mm","",()=>1],["mx","bw","Pared de caja",1.5,4,.5,"mm","",()=>1],
-["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
-const RW=[];let tm;
+["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","rc","Redondeo del molde",0,30,.5,"mm","",()=>P.box=="thin"],["mx","qe","Calidad de exportación",.25,1,.25,"mm","",()=>1],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
+const RW=[];let tm,tf;
 D.forEach(([g,k,l,mn,mx,st,u,ty,f])=>{const r=document.createElement("div");r.className="r";
  r.innerHTML=ty?`<label>${l}</label><input type="checkbox"><span></span>`:`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}"><b></b>`;
  const i=r.querySelector("input"),b=r.querySelector("b");const sh=()=>{if(ty)i.checked=!!P[k];else{i.value=P[k];b.textContent=P[k]+(u?" "+u:"")}};sh();
- i.oninput=()=>{P[k]=ty?+i.checked:+i.value;sh();clearTimeout(tm);tm=setTimeout(k=='sep'||k=='corte'?show:build,150)};$("#"+g).appendChild(r);RW.push({sh,f})});
+ i.oninput=()=>{P[k]=ty?+i.checked:+i.value;sh();const lv=k=='sep'||k=='corte';FAST=lv||k=='qe'?0:1;clearTimeout(tm);tm=setTimeout(lv?show:build,lv?100:60);if(!lv&&k!='qe'){clearTimeout(tf);tf=setTimeout(()=>{FAST=0;build()},600)}};$("#"+g).appendChild(r);RW.push({sh,f})});
 const vis=()=>RW.forEach(o=>o.r=0)||RW.forEach((o,n)=>{});
 function vis2(){RW.forEach((o,n)=>document.querySelectorAll(".r")[n].classList.toggle("hid",!o.f()));$("#ax").classList.toggle("hid",!(P.box=="thin"&&P.split))}
 $("#ax").onchange=e=>{P.ax=+e.target.value;build()};
@@ -71,13 +71,16 @@ function setSrc(s){src=s;document.querySelectorAll("#sg button").forEach(x=>x.cl
  document.querySelectorAll("#gr button").forEach(x=>x.classList.toggle("on",x.dataset.f==P.fig));build()}
 document.querySelectorAll("#sg button").forEach(b=>b.onclick=()=>setSrc(+b.dataset.s));
 document.querySelectorAll("#bt button").forEach(b=>b.onclick=()=>{P.box=b.dataset.b;document.querySelectorAll("#bt button").forEach(x=>x.classList.toggle("on",x==b));build()});
-$("#f3").onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=await f.arrayBuffer();
- try{RAW=/\.obj$/i.test(f.name)?parseOBJ(new TextDecoder().decode(b)):parseSTL(b)}catch(x){RAW=null}
- if(!RAW||RAW.length<9){RAW=null;$("#w").textContent="No pude leer ese archivo 3D."}setSrc(1)};
+$("#f3").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#w").textContent="Leyendo archivo…";
+ if(!/\.(stl|obj)$/i.test(f.name)){RAW=null;setSrc(1);$("#w").textContent="Formato no admitido ("+f.name.split(".").pop()+"). Usa STL u OBJ.";return}
+ let b;try{b=await f.arrayBuffer();RAW=/\.obj$/i.test(f.name)?parseOBJ(new TextDecoder().decode(b)):parseSTL(b)}catch(x){RAW=null}
+ const bad=!RAW||RAW.length<9||RAW.some(v=>!isFinite(v));if(bad)RAW=null;setSrc(1);if(bad)$("#w").textContent="No pude leer ese archivo 3D (STL binario/ASCII u OBJ con triángulos o polígonos)."};
 $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{IMGEL=im;setSrc(2)};im.src=URL.createObjectURL(f)};
-function parseSTL(buf){const dv=new DataView(buf),n=buf.byteLength>=84?dv.getUint32(80,true):0;
- if(buf.byteLength==84+n*50){const t=new Float32Array(n*9);for(let i=0;i<n;i++)for(let k=0;k<9;k++)t[i*9+k]=dv.getFloat32(84+i*50+12+k*4,true);return t}
- const m=[...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)];return new Float32Array(m.flatMap(x=>[+x[1],+x[2],+x[3]]))}
+function parseSTL(buf){const dv=new DataView(buf),len=buf.byteLength,n=len>=84?dv.getUint32(80,true):0,head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(len,600)));
+ const ascii=/^\s*solid/i.test(head)&&/facet|vertex/i.test(head);
+ const bin=()=>{const c=Math.min(n,Math.floor((len-84)/50)),t=new Float32Array(c*9);for(let i=0;i<c;i++)for(let k=0;k<9;k++)t[i*9+k]=dv.getFloat32(84+i*50+12+k*4,true);return t};
+ if(!ascii&&len>=84)return bin();
+ const m=[...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)];const t=new Float32Array(m.flatMap(x=>[+x[1],+x[2],+x[3]]));return t.length?t:(len>=84?bin():t)}
 function parseOBJ(s){const v=[],t=[];for(const l of s.split(/\r?\n/)){const p=l.trim().split(/\s+/);
  if(p[0]=="v")v.push([+p[1],+p[2],+p[3]]);else if(p[0]=="f"){const ix=p.slice(1).map(q=>{const i=parseInt(q);return i<0?v.length+i:i-1});
   for(let k=1;k<ix.length-1;k++)t.push(...v[ix[0]],...v[ix[k]],...v[ix[k+1]])}}return new Float32Array(t)}
@@ -86,7 +89,7 @@ function norm(raw){const t=new Float32Array(raw);if(P.yup)for(let i=0;i<t.length
  const d=[0,1,2].map(a=>mx[a]-mn[a]),s=P.size/Math.max(...d,1e-9);
  for(let i=0;i<t.length;i+=3){t[i]=(t[i]-(mn[0]+mx[0])/2)*s;t[i+1]=(t[i+1]-(mn[1]+mx[1])/2)*s;t[i+2]=(t[i+2]-mn[2])*s}
  return{t,W:d[0]*s,L:d[1]*s,H:d[2]*s}}
-function imageMesh(){const w=P.res,h=Math.max(2,Math.round(w*IMGEL.naturalHeight/IMGEL.naturalWidth)),c=document.createElement("canvas");c.width=w;c.height=h;
+function imageMesh(){const w=QUAL?Math.min(400,P.res*2):P.res,h=Math.max(2,Math.round(w*IMGEL.naturalHeight/IMGEL.naturalWidth)),c=document.createElement("canvas");c.width=w;c.height=h;
  const cx=c.getContext("2d",{willReadFrequently:true});cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(IMGEL,0,0,w,h);const d=cx.getImageData(0,0,w,h).data;
  const Wm=P.imgW,Lm=Wm*h/w,z=[];for(let i=0;i<w*h;i++){const l=(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2])/255;z.push(P.imgBase+P.imgRel*(P.inv?1-l:l))}
  const X=i=>(i/(w-1)-.5)*Wm,Y=j=>(.5-j/(h-1))*Lm,t=[],T=(a,b,c)=>t.push(...a,...b,...c),V=(i,j)=>[X(i),Y(j),z[j*w+i]];
@@ -96,15 +99,21 @@ function imageMesh(){const w=P.res,h=Math.max(2,Math.round(w*IMGEL.naturalHeight
  const x0=X(0),x1=X(w-1),y0=Y(h-1),y1=Y(0);T([x0,y0,0],[x0,y1,0],[x1,y1,0]);T([x0,y0,0],[x1,y1,0],[x1,y0,0]);
  return{t:new Float32Array(t),W:Wm,L:Lm,H:P.imgBase+P.imgRel}}
 //GEO-START
+let QUAL=0,FAST=0;
 function poly(n,r0,W,L,star){let p=[];const m=star?n*2:n;for(let k=0;k<m;k++){const a=r0+2*Math.PI*k/m,r=star&&k%2?.45:1;p.push([r*Math.cos(a),r*Math.sin(a)])}
  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  return p.map(q=>[(q[0]-(x0+x1)/2)/(x1-x0)*W,(q[1]-(y0+y1)/2)/(y1-y0)*L])}
-function extrude(p,H,ts){const t=[],n=p.length,T=(a,b,c)=>t.push(...a,...b,...c);
+function roundPoly(p,r,K){const n=p.length,o=[];for(let i=0;i<n;i++){const V=p[i],A=p[(i+n-1)%n],B=p[(i+1)%n];let ux=A[0]-V[0],uy=A[1]-V[1],wx=B[0]-V[0],wy=B[1]-V[1];const la=Math.hypot(ux,uy),lb=Math.hypot(wx,wy);ux/=la;uy/=la;wx/=lb;wy/=lb;
+  const th=Math.acos(Math.max(-1,Math.min(1,ux*wx+uy*wy)));if(th<1e-3||th>Math.PI-1e-3){o.push(V);continue}
+  const tn=Math.tan(th/2),tt=Math.min(r/tn,la/2,lb/2),rr=tt*tn,bx=ux+wx,by=uy+wy,bl=Math.hypot(bx,by),cx=V[0]+bx/bl*rr/Math.sin(th/2),cy=V[1]+by/bl*rr/Math.sin(th/2);
+  let a1=Math.atan2(V[1]+uy*tt-cy,V[0]+ux*tt-cx),a2=Math.atan2(V[1]+wy*tt-cy,V[0]+wx*tt-cx),d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  for(let k=0;k<=K;k++){const a=a1+d*k/K;o.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}}return o}
+function extrude(p,H,ts){if(P.rad>0&&p.length<=40)p=roundPoly(p,P.rad,QUAL?14:7);const t=[],n=p.length,T=(a,b,c)=>t.push(...a,...b,...c);
  for(let k=0;k<n;k++){const a=p[k],b=p[(k+1)%n],A=[a[0],a[1],0],B=[b[0],b[1],0];
   if(ts>0){const a2=[a[0]*ts,a[1]*ts,H],b2=[b[0]*ts,b[1]*ts,H];T(A,B,b2);T(A,b2,a2);T([0,0,H],a2,b2)}else T(A,B,[0,0,H]);
   T([0,0,0],B,A)}return t}
-function revolve(rf,R,H,N,M){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),r=[];for(let i=0;i<=N;i++)r.push(R*rf(i/N));
- const Q=(i,j)=>{const a=2*Math.PI*(j%M)/M;return[r[i]*Math.cos(a),r[i]*Math.sin(a),H*i/N]};
+function revolve(rf,R,H,N,M){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),r=[],U=i=>N>2?(1-Math.cos(Math.PI*i/N))/2:i/N;for(let i=0;i<=N;i++)r.push(R*rf(U(i)));
+ const Q=(i,j)=>{const a=2*Math.PI*(j%M)/M;return[r[i]*Math.cos(a),r[i]*Math.sin(a),H*U(i)]};
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const A=Q(i,j),B=Q(i,j+1),C=Q(i+1,j),E=Q(i+1,j+1);if(r[i]>1e-9)T(A,B,C);if(r[i+1]>1e-9)T(B,E,C)}
  if(r[0]>1e-9)for(let j=0;j<M;j++)T([0,0,0],Q(0,j+1),Q(0,j));if(r[N]>1e-9)for(let j=0;j<M;j++)T([0,0,H],Q(N,j),Q(N,j+1));return t}
 function ringM(W,L,h,H){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),n=64,q=(r,k,z)=>{const a=2*Math.PI*(k%n)/n;return[r*Math.cos(a)*W/2,r*Math.sin(a)*L/2,z]},ri=h/100;
@@ -115,12 +124,12 @@ function torus(W,h){const t=[],T=(a,b,c)=>t.push(...a,...b,...c),M=64,K=24,rt=(W
  for(let j=0;j<M;j++)for(let k=0;k<K;k++){const A=p(j,k),B=p(j+1,k),C=p(j,k+1),E=p(j+1,k+1);T(A,B,C);T(B,E,C)}return t}
 function bb(t){const mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];for(let i=0;i<t.length;i++){const a=i%3;if(t[i]<mn[a])mn[a]=t[i];if(t[i]>mx[a])mx[a]=t[i]}return{W:mx[0]-mn[0],L:mx[1]-mn[1],H:mx[2]-mn[2]}}
 function genFig(){const f=P.fig,W=P.W,L=P.L,H=P.H,R=W/2;let t;
- const rv=(rf,N,h)=>revolve(rf,R,h,N,64);
+ const hq=QUAL?2.5:1,rv=(rf,N,h)=>revolve(rf,R,h,N>2?Math.round(N*hq):N,Math.round(64*hq));
  switch(f){
- case"circ":t=extrude(poly(64,0,W,L),H,1);break;case"cuad":t=extrude(poly(4,Math.PI/4,W,L),H,1);break;case"rom":t=extrude(poly(4,0,W,L),H,1);break;
+ case"circ":t=extrude(poly(Math.round(64*hq),0,W,L),H,1);break;case"cuad":t=extrude(poly(4,Math.PI/4,W,L),H,1);break;case"rom":t=extrude(poly(4,0,W,L),H,1);break;
  case"tri":t=extrude(poly(3,-Math.PI/2,W,L),H,1);break;case"pol":t=extrude(poly(P.lados,0,W,L),H,1);break;case"star":t=extrude(poly(5,-Math.PI/2,W,L,1),H,1);break;
- case"ring":t=ringM(W,L,P.hueco,H);break;case"esf":t=rv(u=>Math.sin(Math.PI*u),48,W);break;case"semi":t=rv(u=>Math.sqrt(Math.max(0,1-u*u)),40,W/2);break;
- case"parab":t=rv(u=>Math.sqrt(1-u),40,H);break;case"huevo":t=rv(u=>Math.sin(Math.PI*u)*(1.12-.24*u),48,H);break;case"cono":t=rv(u=>1-u,2,H);break;case"cil":t=rv(u=>1,2,H);break;
+ case"ring":t=ringM(W,L,P.hueco,H);break;case"esf":t=rv(u=>Math.sqrt(Math.max(0,1-(2*u-1)**2)),64,W);break;case"semi":t=rv(u=>Math.sqrt(Math.max(0,1-u*u)),40,W/2);break;
+ case"parab":t=rv(u=>Math.sqrt(1-u),40,H);break;case"huevo":t=rv(u=>Math.sqrt(Math.max(0,4*u*(1-u)))*(1.12-.24*u),64,H);break;case"cono":t=rv(u=>1-u,2,H);break;case"cil":t=rv(u=>1,2,H);break;
  case"cubo":t=extrude(poly(4,Math.PI/4,W,W),W,1);break;case"pir":t=extrude(poly(P.lados,P.lados==4?Math.PI/4:0,W,L),H,0);break;case"toro":t=torus(W,P.hueco);break;
  case"caps":{const h=Math.max(H,W);t=rv(u=>{const z=u*h;if(z<R)return Math.sqrt(Math.max(0,1-((R-z)/R)**2));if(z>h-R)return Math.sqrt(Math.max(0,1-((z-(h-R))/R)**2));return 1},64,h);break}}
  t=new Float32Array(t);return Object.assign({t},bb(t))}
@@ -143,7 +152,7 @@ function dist(mk,nx,ny){const D=new Uint32Array(nx*ny);for(let k=0;k<D.length;k+
 const gap=()=>P.box=='rect'?Math.max(P.wall,8):P.box=='thin'?Math.max(2*P.wall,6):P.wall;
 const cen=(W,L,g,i,j)=>[-(P.cols*W+(P.cols-1)*g)/2+W/2+i*(W+g),-(P.rows*L+(P.rows-1)*g)/2+L/2+j*(L+g)];
 function cbox(t,W,L,H,g){const{wall,bw,cols,rows}=P,Hc=bw+H+wall,tab=P.vert?16:0,wx=cols*W+(cols-1)*g,wy=rows*L+(rows-1)*g,m=wall+bw+4,X0=-wx/2-m,Y0=-wy/2-m,X1=wx/2+m+tab+bw,Y1=wy/2+m;
- let c=P.cell;while((X1-X0)/c>700||(Y1-Y0)/c>700)c*=1.25;
+ let c=QUAL||(FAST?Math.max(P.cell,2):P.cell);while((X1-X0)/c>700||(Y1-Y0)/c>700)c*=1.25;
  const nx=Math.ceil((X1-X0)/c),ny=Math.ceil((Y1-Y0)/c),F=new Uint8Array(nx*ny);
  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const[px,py]=cen(W,L,g,i,j);rast(t,px,py,X0,Y0,c,nx,ny,F)}
  const D1=dist(F,nx,ny),I=new Uint8Array(nx*ny),lim=wall/c*3;let xm=0;
@@ -163,7 +172,7 @@ function cbox(t,W,L,H,g){const{wall,bw,cols,rows}=P,Hc=bw+H+wall,tab=P.vert?16:0
   e=hn(0,1);if(e<z)Q([xb,yb,e],[xa,yb,e],[xa,yb,z],[xb,yb,z]);
   e=hn(0,-1);if(e<z)Q([xa,ya,e],[xb,ya,e],[xb,ya,z],[xa,ya,z])}
  return{t:new Float32Array(o),cx:(X0+X1)/2,cy:(Y0+Y1)/2,sx:X1-X0,sy:Y1-Y0,Hc,vs:ni*c*c*(Hc-bw),G:{X0,Y0,c,nx,ny,F,I}}}
-function rgrid(t,W,L,g){const{cols,rows}=P,IX=cols*W+(cols+1)*g,IY=rows*L+(rows+1)*g;let c=Math.max(P.cell,.5);while(IX/c>700||IY/c>700)c*=1.25;
+function rgrid(t,W,L,g){const{cols,rows}=P,IX=cols*W+(cols+1)*g,IY=rows*L+(rows+1)*g;let c=QUAL||(FAST?Math.max(P.cell,2):Math.max(P.cell,.5));while(IX/c>700||IY/c>700)c*=1.25;
  const nx=Math.ceil(IX/c),ny=Math.ceil(IY/c),F=new Uint8Array(nx*ny),I=new Uint8Array(nx*ny).fill(1),X0=-IX/2,Y0=-IY/2;
  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const[px,py]=cen(W,L,g,i,j);rast(t,px,py,X0,Y0,c,nx,ny,F)}return{X0,Y0,c,nx,ny,F,I}}
 function silMesh(G,t,W,L,g,Hc){const{X0,Y0,c,nx,ny,F,I}=G,bw=P.bw,o=[],Q=(a,b,d,e)=>o.push(...a,...b,...d,...a,...d,...e);
@@ -200,7 +209,8 @@ function blocks(b,t,nx,ny,X0,Y0,c){const o=[],Q=(p,q,r,s)=>o.push(...p,...q,...r
   side(0,1,(a,e)=>Q([xb,yb,a],[xa,yb,a],[xa,yb,e],[xb,yb,e]));side(0,-1,(a,e)=>Q([xa,ya,a],[xb,ya,a],[xb,ya,e],[xa,ya,e]))}
  return new Float32Array(o)}
 function thin(V,W,L,H,g){const d=P.wall,bw=P.bw,cols=P.cols,rows=P.rows,cl=4,fm=6,nr=P.ribs,wx=cols*W+(cols-1)*g,wy=rows*L+(rows-1)*g,hx=wx/2+d+fm,hy=wy/2+d+fm,ox=hx+d+bw+cl+bw,oy=hy+d+bw+cl+bw;
- let c=P.cell;while(2*ox/c>560||2*oy/c>560)c*=1.25;
+ const rc=Math.min(P.rc,hx,hy),rr=(ax,ay,a,b,r)=>{r=Math.min(r,a,b);const qx=ax-(a-r),qy=ay-(b-r);return ax<a&&ay<b&&(qx<=0||qy<=0||Math.hypot(qx,qy)<r)};
+ let c=QUAL||(FAST?Math.max(P.cell,2):P.cell);while(2*ox/c>560||2*oy/c>560)c*=1.25;
  const nx=Math.ceil(2*ox/c),ny=Math.ceil(2*oy/c),n=nx*ny,X0=-nx*c/2,Y0=-ny*c/2,hz=new Float32Array(n).fill(-1),cs=[];
  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const[px,py]=cen(W,L,g,i,j);cs.push([px,py]);rastZ(V[(i+j)%V.length],px,py,X0,Y0,c,nx,ny,hz)}
  const de=d+.35*c,r=Math.ceil(de/c),of=[];for(let u=-r;u<=r;u++)for(let v=-r;v<=r;v++){const q=Math.hypot(u,v)*c;if(q<=de)of.push([u,v,Math.sqrt(de*de-q*q)])}
@@ -211,17 +221,23 @@ function thin(V,W,L,H,g){const d=P.wall,bw=P.bw,cols=P.cols,rows=P.rows,cl=4,fm=
  cs.forEach((p,i)=>{for(let k=0;k<nr;k++){const a=(k+.5)*2*Math.PI/nr;for(let s=Math.max(W,L)/2;s<400;s+=c/2){const x=p[0]+s*Math.cos(a),y=p[1]+s*Math.sin(a);if(Math.abs(x)>=hx||Math.abs(y)>=hy)break;
   const xi=Math.floor((x-X0)/c),yi=Math.floor((y-Y0)/c);if(H3[yi*nx+xi]>=0&&own(x,y)!=i)break;const rr=Math.ceil(d/2/c);
   for(let u=-rr;u<=rr;u++)for(let v=-rr;v<=rr;v++)if(Math.hypot(u,v)*c<=d/2)Rb[(yi+v)*nx+xi+u]=1}}});
- const sb=new Float32Array(n),st=new Float32Array(n),cb=new Float32Array(n),ct=new Float32Array(n),kb=new Float32Array(n),kt=new Float32Array(n);let vs=0;const pinH=Math.min(10,Zw-2),pd=(X,Y)=>Math.min(...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>Math.hypot(X-a*(hx-3),Y-b*(hy-3))));
- for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x,ax=Math.abs(X0+(x+.5)*c),ay=Math.abs(Y0+(y+.5)*c),inI=ax<hx&&ay<hy,inF=ax<hx+d&&ay<hy+d,inC=ax<hx+d+bw&&ay<hy+d+bw,inK=ax<ox&&ay<oy;
+ const sb=new Float32Array(n),st=new Float32Array(n),cb=new Float32Array(n),ct=new Float32Array(n),kb=new Float32Array(n),kt=new Float32Array(n);let vs=0;const pinH=Math.min(10,Zw-2),pd=(X,Y)=>Math.min(...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>Math.hypot(X-a*(hx-3-rc*.3),Y-b*(hy-3-rc*.3))));
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x,ax=Math.abs(X0+(x+.5)*c),ay=Math.abs(Y0+(y+.5)*c),inI=rr(ax,ay,hx,hy,rc),inF=rr(ax,ay,hx+d,hy+d,rc+d),inC=rr(ax,ay,hx+d+bw,hy+d+bw,rc+d+bw),inK=rr(ax,ay,ox,oy,rc+d+bw+cl+bw);
   if(inI){const f=hz[k]>=0;sb[k]=f?hz[k]:0;let tp=Math.max(d,H3[k]);if(Rb[k]&&!f)tp=Math.max(tp,Zr);st[k]=tp}else if(inF){st[k]=Zw}
   if(inF){cb[k]=st[k];ct[k]=Zt}else if(inC){ct[k]=Zt}
-  if(inK)kt[k]=(ax>=ox-bw||ay>=oy-bw)?bw+Zt:bw;
+  if(inK)kt[k]=rr(ax,ay,ox-bw,oy-bw,rc+d+bw+cl)?bw:bw+Zt;
   if(P.pins&&inI){const dp=pd(X0+(x+.5)*c,Y0+(y+.5)*c);if(dp<=2.6){st[k]=sb[k]=0;cb[k]=pinH;ct[k]=Zt;if(dp<=2)kt[k]=bw+pinH}}
   vs+=(st[k]-sb[k])*c*c}
  const hole=(X,Y,rad)=>{const rr=Math.ceil(rad/c),x0=Math.floor((X-X0)/c),y0=Math.floor((Y-Y0)/c);for(let v=-rr;v<=rr;v++)for(let u=-rr;u<=rr;u++){const xi=x0+u,yi=y0+v;if(Math.hypot(u,v)*c<=rad&&xi>=0&&yi>=0&&xi<nx&&yi<ny){const k=yi*nx+xi;ct[k]=cb[k]}}};
  cs.forEach(p=>{let b=-1,ax=0,ay=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const X=X0+(x+.5)*c,Y=Y0+(y+.5)*c;if(Math.abs(X-p[0])<W/2+d&&Math.abs(Y-p[1])<L/2+d&&H3[y*nx+x]>b){b=H3[y*nx+x];ax=X;ay=Y}}hole(ax,ay,1.5)});
- [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>hole(a*(hx+d/2),b*(hy+d/2),1.2));hole(hx-3,0,2.5);
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>hole(a*(hx+d/2-rc*.3),b*(hy+d/2-rc*.3),1.2));hole(hx-3,0,2.5);
  return{thin:1,t:blocks(kb,kt,nx,ny,X0,Y0,c),sil:blocks(sb,st,nx,ny,X0,Y0,c),cm:blocks(cb,ct,nx,ny,X0,Y0,c),cx:0,cy:0,sx:2*ox,sy:2*oy,Hc:bw+Zt,Hs:Zw,Zt,vs,c,mx}}
+function decim(t){const mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];for(let i=0;i<t.length;i++){const a=i%3;if(t[i]<mn[a])mn[a]=t[i];if(t[i]>mx[a])mx[a]=t[i]}
+ const c=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/150||1,m=new Map(),S=[];
+ const kk=i=>{const k=Math.round((t[i]-mn[0])/c)+1024*Math.round((t[i+1]-mn[1])/c)+1048576*Math.round((t[i+2]-mn[2])/c);let j=m.get(k);if(j===undefined){j=S.length;m.set(k,j);S.push([0,0,0,0])}const s=S[j];s[0]+=t[i];s[1]+=t[i+1];s[2]+=t[i+2];s[3]++;return j};
+ const o=[];for(let i=0;i<t.length;i+=9){const a=kk(i),b=kk(i+3),e=kk(i+6);if(a!=b&&b!=e&&a!=e)o.push(a,b,e)}
+ const r=new Float32Array(o.length*3);o.forEach((j,n)=>{const s=S[j];r[n*3]=s[0]/s[3];r[n*3+1]=s[1]/s[3];r[n*3+2]=s[2]/s[3]});return r}
+const prev=t=>t.length/9>150000?decim(t):t;
 function vol(t){let v=0;for(let i=0;i<t.length;i+=9)v+=(t[i]*(t[i+4]*t[i+8]-t[i+5]*t[i+7])-t[i+1]*(t[i+3]*t[i+8]-t[i+5]*t[i+6])+t[i+2]*(t[i+3]*t[i+7]-t[i+4]*t[i+6]))/6;return Math.abs(v)}
 function under(t){let A=0,U=0;for(let i=0;i<t.length;i+=9){const ux=t[i+3]-t[i],uy=t[i+4]-t[i+1],uz=t[i+5]-t[i+2],wx=t[i+6]-t[i],wy=t[i+7]-t[i+1],wz=t[i+8]-t[i+2];
  const nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx,l=Math.hypot(nx,ny,nz);if(!l)continue;A+=l;if(nz/l<-.1&&Math.max(t[i+2],t[i+5],t[i+8])>.05)U+=l}return A?U/A:0}
@@ -246,7 +262,7 @@ function show(){if(!BX)return;if(!BX.thin&&mode>3)mode=3;const m=mode,bw=P.bw,sp
  grp.children.forEach(o=>{if(o.material&&o.material.clippingPlanes!==pl){o.material.clippingPlanes=pl;o.material.needsUpdate=true}});
  if(m==3)cen3.set(BX.cx,-BX.cy,BX.thin?BX.Hs/2:(BX.Hc-bw)/2);else cen3.set(BX.cx,BX.cy,BX.thin&&m==5?(BX.Hc+2*sp)/2:BX.Hc/2);draw()}
 function buildThin(t,W,L,H,g){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=q.W;L=q.L;H=q.H}VD=[W,L];let V=[t],Hm=H;if(P.split){const zs=H*P.zs/100+1e-4,A=clipHalf(t,zs,true),B=clipHalf(t,zs,false);for(let i=2;i<A.length;i+=3)A[i]-=zs;for(let i=0;i<B.length;i+=3){B[i+1]=-B[i+1];B[i+2]=zs-B[i+2]}V=[A,B];Hm=Math.max(H-zs,zs)}VR=V;
- const R=thin(V,W,L,Hm,g);BX=R;const gms=V.map(geo),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5}),
+ const R=thin(V,W,L,Hm,g);BX=R;const gms=V.map(v=>geo(prev(v))),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5}),
  mk=(s,col,op)=>new THREE.Mesh(geo(s),new THREE.MeshStandardMaterial({color:col,roughness:.7,side:THREE.DoubleSide,transparent:!!op,opacity:op||1}));
  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gms[(i+j)%V.length],mt),[x,y]=cen(W,L,g,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
  bm=mk(R.t,0x70472D,.45);sm=mk(R.sil,0x3B7DD8);sm.rotation.x=Math.PI;sm.position.z=R.Hs;sd=new THREE.Mesh(sm.geometry,sm.material);cmm=mk(R.cm,0xEDE3DD);[bm,sm,sd,cmm].forEach(o=>grp.add(o));
@@ -261,10 +277,12 @@ function buildThin(t,W,L,H,g){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=
 <li>Deja curar, retira el contramolde y saca las piezas: queda el molde con ${n} ${n>1?"cavidades":"cavidad"}, marco y nervios. Lávalo con agua tibia y detergente neutro.</li>`;show()}
 function flipC(t,Zt){const o=new Float32Array(t.length);for(let i=0;i<t.length;i+=3){o[i]=t[i];o[i+1]=-t[i+1];o[i+2]=Zt-t[i+2]}return o}
 function geo(t){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(t,3));g.computeVertexNormals();return g}
+function clr(){while(grp.children.length)grp.remove(grp.children[0]);pm=[];bm=null;sm=null;sd=null;cmm=null}
 function build(){vis2();PC=src==0?genFig():src==1?(RAW?norm(RAW):null):(IMGEL?imageMesh():null);
- while(grp.children.length)grp.remove(grp.children[0]);pm=[];bm=null;sm=null;sd=null;cmm=null;if(!PC){$("#k").innerHTML="";$("#w").textContent=src==1?"Sube un archivo STL u OBJ.":"Sube una imagen.";draw();return}
+ if(!PC){clr();BX=null;$("#k").innerHTML="";$("#w").textContent=src==1?"Sube un archivo STL u OBJ.":"Sube una imagen.";draw();return}
  const{t,W,L,H}=PC,g=gap();$("#w").textContent="Calculando…";
- setTimeout(()=>{if(P.box=="thin"){buildThin(t,W,L,H,g);return}BX=P.box=="rect"?rbox(W,L,H,g):cbox(t,W,L,H,g);const gm=geo(t),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5});
+ setTimeout(()=>{try{bld(t,W,L,H,g)}catch(e){$("#w").textContent="Error al calcular: "+e.message}},20)}
+function bld(t,W,L,H,g){clr();if(P.box=="thin"){buildThin(t,W,L,H,g);return}BX=P.box=="rect"?rbox(W,L,H,g):cbox(t,W,L,H,g);const gm=geo(prev(t)),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5});
  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gm,mt),[x,y]=cen(W,L,g,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
  bm=new THREE.Mesh(geo(BX.t),new THREE.MeshStandardMaterial({color:0xEDE3DD,transparent:true,opacity:.5,side:THREE.DoubleSide}));grp.add(bm);
  sm=new THREE.Mesh(geo(silMesh(P.box=='rect'?rgrid(t,W,L,g):BX.G,t,W,L,g,BX.Hc)),new THREE.MeshStandardMaterial({color:0xEDE3DD,roughness:.75,side:THREE.DoubleSide}));sm.rotation.x=Math.PI;sm.position.z=BX.Hc;grp.add(sm);
@@ -279,17 +297,25 @@ function build(){vis2();PC=src==0?genFig():src==1?(RAW?norm(RAW):null):(IMGEL?im
 <li>Vierte en hilo fino ${P.box=="cont"&&P.vert?"por el vertedero":"por una esquina"} hasta llegar a <b>${sil} mm</b> sobre la base: la silicona cubre la pieza más alta con ${P.wall} mm.</li>
 <li>Deja curar el tiempo de la ficha, retira la caja y saca las piezas: queda el molde con <b>${n} ${n>1?"cavidades":"cavidad"}</b>. Voltéalo y verás lo mismo que en «Molde final».</li>
 <li>Lávalo con agua tibia y detergente neutro; si la ficha lo pide, hazle el postcurado antes del primer uso con alimentos.${["semi","esf"].includes(P.fig)&&src==0?" Para una esfera completa haz dos mitades en este molde y únelas.":""}</li>`;
- show()},20)}
+ show()}
 function stl(t){const n=t.length/9,buf=new ArrayBuffer(84+n*50),dv=new DataView(buf);dv.setUint32(80,n,true);let o=84;
  for(let k=0;k<n;k++){const v=t.subarray(k*9,k*9+9),ux=v[3]-v[0],uy=v[4]-v[1],uz=v[5]-v[2],wx=v[6]-v[0],wy=v[7]-v[1],wz=v[8]-v[2];
   let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz)||1;[nx/l,ny/l,nz/l].forEach((x,i)=>dv.setFloat32(o+i*4,x,true));for(let i=0;i<9;i++)dv.setFloat32(o+12+i*4,v[i],true);o+=50}return buf}
 function save(name,buf){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"model/stl"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-document.querySelectorAll(".ex button").forEach(b=>b.onclick=()=>{if(!PC||!BX)return;const x=b.dataset.x;
- if(x=="contramolde"){if(!BX.cm){$("#w").textContent="El contramolde solo se genera en el modo Pared fina.";return}save("contramolde.stl",stl(flipC(BX.cm,BX.Zt)));return}
- if(x=="caja")save("caja.stl",stl(BX.t));else if(x=="pieza")save("pieza.stl",stl(PC.t));
- else{const W=BX.thin&&VD?VD[0]:PC.W,L=BX.thin&&VD?VD[1]:PC.L,g=gap(),V=(BX.thin&&VR)||[PC.t],pl=[];let tot=0;
-  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const t=V[(i+j)%V.length];tot+=t.length;pl.push([t,...cen(W,L,g,i,j)])}
-  const all=new Float32Array(tot);let o=0;pl.forEach(([t,px,py])=>{for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}});save("maestros.stl",stl(all))}});
+let HB=null;
+function hiq(){const key=JSON.stringify([P,src,RAW&&RAW.length,IMGEL&&IMGEL.src]);if(HB&&HB.key==key)return HB;
+ QUAL=P.qe;try{const pc=src==0?genFig():src==1?norm(RAW):imageMesh();let{t,W,L,H}=pc,V=[t],Hm=H,R;const g=gap();
+  if(P.box=="thin"){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=q.W;L=q.L;H=q.H;V=[t];Hm=H}
+   if(P.split){const zs=H*P.zs/100+1e-4,A=clipHalf(t,zs,true),B=clipHalf(t,zs,false);for(let i=2;i<A.length;i+=3)A[i]-=zs;for(let i=0;i<B.length;i+=3){B[i+1]=-B[i+1];B[i+2]=zs-B[i+2]}V=[A,B];Hm=Math.max(H-zs,zs)}
+   R=thin(V,W,L,Hm,g)}else R=P.box=="rect"?rbox(W,L,H,g):cbox(t,W,L,H,g);
+  HB={key,pc,V,W,L,R,g}}finally{QUAL=0}return HB}
+document.querySelectorAll(".ex button").forEach(b=>b.onclick=async()=>{if(!PC||!BX)return;const x=b.dataset.x,w=$("#w");w.textContent="Generando en alta calidad (celda "+P.qe+" mm)…";await new Promise(r=>setTimeout(r,40));
+ let h;try{h=hiq()}catch(e){w.textContent="No pude generar la alta calidad: "+e.message;return}
+ const R=h.R;if(x=="contramolde"){if(!R.cm){w.textContent="El contramolde solo se genera en el modo Pared fina.";return}save("contramolde.stl",stl(flipC(R.cm,R.Zt)))}
+ else if(x=="caja")save("caja.stl",stl(R.t));else if(x=="pieza")save("pieza.stl",stl(h.pc.t));
+ else{const V=P.box=="thin"?h.V:[h.pc.t],pl=[];let tot=0;for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const t=V[(i+j)%V.length];tot+=t.length;pl.push([t,...cen(h.W,h.L,h.g,i,j)])}
+  const all=new Float32Array(tot);let o=0;pl.forEach(([t,px,py])=>{for(let k=0;k<t.length;k+=3){all[o++]=t[k]+px;all[o++]=t[k+1]+py;all[o++]=t[k+2]+P.bw}});save("maestros.stl",stl(all))}
+ w.textContent="Exportado en alta calidad (celda "+P.qe+" mm, figuras con más segmentos)."});
 addEventListener("resize",draw);setSrc(0);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
