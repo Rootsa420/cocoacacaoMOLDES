@@ -10,7 +10,7 @@ header img{width:40px;height:40px;border-radius:10px}header b{font-size:18px}hea
 main{max-width:680px;margin:auto;padding:10px 12px calc(24px + env(safe-area-inset-bottom,0px))}
 #v{width:100%;height:34vh;min-height:200px;border-radius:14px;background:radial-gradient(#3b2a22,#150e0b);touch-action:none;display:block}
 .sg{display:flex;gap:6px;margin:8px 0}.sg button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--g);background:var(--w);color:var(--c);font:inherit}
-.sg button.on{background:var(--o);border-color:var(--o);font-weight:700}.sg button:disabled{opacity:.45}#vw{position:sticky;top:0;z-index:5;background:var(--cr);padding:6px 0 2px}#vt{flex-wrap:nowrap;overflow-x:auto;margin:6px 0 2px}#vt button{flex:0 0 auto;padding:6px 12px;font-size:13px}
+.sg button.on{background:var(--o);border-color:var(--o);font-weight:700}.sg button:disabled{opacity:.45}#st{display:none;font-size:12px;padding:5px 8px;border-radius:8px;background:var(--c);color:var(--cr);margin:4px 0}#st.er{background:var(--m);color:#fff}#vw{position:sticky;top:0;z-index:5;background:var(--cr);padding:6px 0 2px}#vt{flex-wrap:nowrap;overflow-x:auto;margin:6px 0 2px}#vt button{flex:0 0 auto;padding:6px 12px;font-size:13px}
 .pn{background:var(--w);border:1px solid #d9c9bd;border-radius:14px;padding:10px 12px;margin:10px 0}.pn h2{font-size:14px;margin:0 0 6px;color:var(--b)}
 .r{display:grid;grid-template-columns:128px 1fr 62px;gap:8px;align-items:center;margin:5px 0;font-size:13px}.r input[type=range]{width:100%;accent-color:var(--o)}.r b{text-align:right}
 .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}.gr button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid #d9c9bd;border-radius:10px;background:var(--cr);font-size:11px;color:var(--c)}
@@ -20,10 +20,10 @@ input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(
 #w{font-size:13px;margin:8px 2px;color:var(--m)}.ex{display:grid;gap:8px}.ex button{padding:13px;border:0;border-radius:12px;background:var(--o);color:var(--c);font:700 15px system-ui}
 select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);background:var(--cr);color:var(--c);font:inherit;margin:6px 0}.hid{display:none}small{opacity:.75}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona</span></div></header>
+<header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona · v8</span></div></header>
 <main>
 <div id="vw"><canvas id="v"></canvas>
-<div class="sg" id="vt"><button class="on" data-m="5">Despiece</button><button data-m="3">Molde final</button><button data-m="4">Contramolde</button><button data-m="2">Armado</button><button data-m="1">Caja</button><button data-m="0">Maestros</button></div></div>
+<div class="sg" id="vt"><button class="on" data-m="5">Despiece</button><button data-m="3">Molde final</button><button data-m="4">Contramolde</button><button data-m="2">Armado</button><button data-m="1">Caja</button><button data-m="0">Maestros</button></div><div id="st"></div></div>
 <div class="pn"><h2>1 · Origen de la pieza</h2>
 <div class="sg" id="sg"><button class="on" data-s="0">Figuras</button><button data-s="1">Archivo 3D</button><button data-s="2">Imagen plana</button></div>
 <div id="s0"><div class="gr" id="gr"></div></div>
@@ -44,7 +44,7 @@ select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);backg
 <script>
 const $=s=>document.querySelector(s);
 const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0,rad:0,rc:0,qe:.5,seal:1,rtop:1};
-let src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null,VD=null;
+let RAWp=null,INFO='',NEW=0,src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null,VD=null;
 const LF=["circ","cuad","rom","tri","pol","star","ring","pir"];
 const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)",10,120,1,"mm","",()=>src==0&&LF.includes(P.fig)],
 ["pm","H","Alto (Z)",3,80,1,"mm","",()=>src==0&&!["esf","semi","cubo","toro"].includes(P.fig)],
@@ -67,23 +67,50 @@ const FG=[["circ","Círculo","M12 3a9 9 0 1 0 .01 0Z"],["cuad","Cuadrado","M4 4h
 ["cil","Cilindro","M5 6c0-2 3-3 7-3s7 1 7 3v12c0 2-3 3-7 3s-7-1-7-3Z"],["cubo","Cubo","M4 8l8-4 8 4v9l-8 4-8-4Z"],["pir","Pirámide","M12 3l9 16-9 2-9-2Z"],["toro","Toroide","M12 6c5 0 10 2.5 10 6s-5 6-10 6S2 15.5 2 12s5-6 10-6ZM12 9c-2 0-4 1-4 3s2 3 4 3 4-1 4-3-2-3-4-3Z"],["caps","Cápsula","M7 3h10a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z"]];
 FG.forEach(([k,l,d])=>{const b=document.createElement("button");b.dataset.f=k;b.innerHTML=`<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${d}"/></svg>${l}`;
  b.onclick=()=>{P.fig=k;const v=DEF[k];P.W=v[0];P.L=v[1];P.H=v[2];RW.forEach(o=>o.sh());setSrc(0)};$("#gr").appendChild(b)});
-function setSrc(s){src=s;document.querySelectorAll("#sg button").forEach(x=>x.classList.toggle("on",+x.dataset.s==s));[0,1,2].forEach(i=>$("#s"+i).classList.toggle("hid",i!=s));
+function setSrc(s){src=s;if(s!=1)INFO='';document.querySelectorAll("#sg button").forEach(x=>x.classList.toggle("on",+x.dataset.s==s));[0,1,2].forEach(i=>$("#s"+i).classList.toggle("hid",i!=s));
  document.querySelectorAll("#gr button").forEach(x=>x.classList.toggle("on",x.dataset.f==P.fig));build()}
 document.querySelectorAll("#sg button").forEach(b=>b.onclick=()=>setSrc(+b.dataset.s));
 document.querySelectorAll("#bt button").forEach(b=>b.onclick=()=>{P.box=b.dataset.b;document.querySelectorAll("#bt button").forEach(x=>x.classList.toggle("on",x==b));build()});
-$("#f3").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#w").textContent="Leyendo archivo…";
- if(!/\.(stl|obj)$/i.test(f.name)){RAW=null;setSrc(1);$("#w").textContent="Formato no admitido ("+f.name.split(".").pop()+"). Usa STL u OBJ.";return}
- let b;try{b=await f.arrayBuffer();RAW=/\.obj$/i.test(f.name)?parseOBJ(new TextDecoder().decode(b)):parseSTL(b)}catch(x){RAW=null}
- const bad=!RAW||RAW.length<9||RAW.some(v=>!isFinite(v));if(bad)RAW=null;setSrc(1);if(bad)$("#w").textContent="No pude leer ese archivo 3D (STL binario/ASCII u OBJ con triángulos o polígonos)."};
+$("#f3").onchange=async e=>{const f=e.target.files[0];if(!f)return;status("Leyendo "+f.name+" ("+(f.size/1048576).toFixed(1)+" MB)…");$("#w").textContent="Leyendo archivo…";
+ if(!/\.(stl|obj)$/i.test(f.name)){e.target.value="";RAW=RAWp=null;setSrc(1);status("Formato no admitido (."+f.name.split(".").pop()+"). Usa STL u OBJ.",1);return}
+ let t=null,err="";try{const b=await f.arrayBuffer();t=/\.obj$/i.test(f.name)?await parseOBJ(b):await parseSTL(b)}catch(x){err=x.message}
+ e.target.value="";
+ if(!t||t.length<9){RAW=RAWp=null;setSrc(1);status("No pude leer "+f.name+(err?": "+err:": no encontré triángulos")+". Acepto STL (binario o ASCII) y OBJ.",1);return}
+ RAW=t;RAWp=null;if(t.length/9>200000){status("Simplificando la vista previa…");await tick();RAWp=decimT(t)}
+ INFO=f.name+": "+(t.length/9).toLocaleString("es")+" triángulos"+(RAWp?" (la vista previa va simplificada; al exportar se usa el modelo completo)":"");setSrc(1)};
 $("#fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{IMGEL=im;setSrc(2)};im.src=URL.createObjectURL(f)};
-function parseSTL(buf){const dv=new DataView(buf),len=buf.byteLength,n=len>=84?dv.getUint32(80,true):0,head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(len,600)));
- const ascii=/^\s*solid/i.test(head)&&/facet|vertex/i.test(head);
- const bin=()=>{const c=Math.min(n,Math.floor((len-84)/50)),t=new Float32Array(c*9);for(let i=0;i<c;i++)for(let k=0;k<9;k++)t[i*9+k]=dv.getFloat32(84+i*50+12+k*4,true);return t};
- if(!ascii&&len>=84)return bin();
- const m=[...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)];const t=new Float32Array(m.flatMap(x=>[+x[1],+x[2],+x[3]]));return t.length?t:(len>=84?bin():t)}
-function parseOBJ(s){const v=[],t=[];for(const l of s.split(/\r?\n/)){const p=l.trim().split(/\s+/);
- if(p[0]=="v")v.push([+p[1],+p[2],+p[3]]);else if(p[0]=="f"){const ix=p.slice(1).map(q=>{const i=parseInt(q);return i<0?v.length+i:i-1});
-  for(let k=1;k<ix.length-1;k++)t.push(...v[ix[0]],...v[ix[k]],...v[ix[k+1]])}}return new Float32Array(t)}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+function status(m,e){const x=$("#st");x.textContent=m||"";x.style.display=m?"block":"none";x.className=e?"er":""}
+window.onerror=m=>status("Error: "+m,1);window.onunhandledrejection=e=>status("Error: "+(e.reason&&e.reason.message||e.reason),1);
+function stlBin(buf,n){const dv=new DataView(buf),c=Math.min(n,Math.floor((buf.byteLength-84)/50)),t=new Float32Array(c*9);let o=0;
+ for(let i=0;i<c;i++){const b=84+i*50+12;let ok=1;for(let k=0;k<9;k++){const v=dv.getFloat32(b+k*4,true);if(!isFinite(v))ok=0;t[o+k]=v}if(ok)o+=9}return t.subarray(0,o)}
+async function stlAsc(buf){const s=new TextDecoder().decode(buf),re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/gi;let a=new Float32Array(3<<18),n=0,m,c=0;
+ while((m=re.exec(s))){if(n+3>a.length){const b=new Float32Array(a.length*2);b.set(a);a=b}a[n++]=+m[1];a[n++]=+m[2];a[n++]=+m[3];if(++c%300000==0){status("Leyendo… "+Math.round(re.lastIndex/s.length*100)+" %");await tick()}}
+ n-=n%9;const t=new Float32Array(n);let o=0;for(let i=0;i<n;i+=9){let ok=1;for(let k=0;k<9;k++)if(!isFinite(a[i+k]))ok=0;if(ok){t.set(a.subarray(i,i+9),o);o+=9}}return t.subarray(0,o)}
+async function parseSTL(buf){const len=buf.byteLength,n=len>=84?new DataView(buf).getUint32(80,true):0;if(len>=84&&len==84+n*50)return stlBin(buf,n);
+ const head=new TextDecoder().decode(new Uint8Array(buf,0,Math.min(len,1024)));
+ if(/^\s*solid/i.test(head)&&/facet|vertex/i.test(head)){const t=await stlAsc(buf);if(t.length)return t}
+ return len>=84&&n>0&&84+n*50<=len&&len-(84+n*50)<65536?stlBin(buf,n):new Float32Array(0)}
+async function parseOBJ(buf){const u=new Uint8Array(buf),N=u.length;let p=0,vx=new Float32Array(3<<18),nv=0,fi=new Int32Array(1<<20),nfi=0;
+ const sp=()=>{while(p<N&&(u[p]==32||u[p]==9||u[p]==13))p++},dg=()=>p<N&&u[p]>=48&&u[p]<=57;
+ const num=()=>{sp();let s=1,v=0;if(u[p]==45){s=-1;p++}else if(u[p]==43)p++;while(dg()){v=v*10+u[p]-48;p++}
+  if(u[p]==46){p++;let f=.1;while(dg()){v+=(u[p]-48)*f;f/=10;p++}}
+  if(u[p]==101||u[p]==69){p++;let es=1,e=0;if(u[p]==45){es=-1;p++}else if(u[p]==43)p++;while(dg()){e=e*10+u[p]-48;p++}v*=Math.pow(10,es*e)}return s*v};
+ const idx=()=>{sp();let s=1,v=0,any=0;if(u[p]==45){s=-1;p++}while(dg()){v=v*10+u[p]-48;p++;any=1}while(p<N&&u[p]!=32&&u[p]!=9&&u[p]!=10&&u[p]!=13)p++;return any?s*v:0};
+ const gi=()=>{if(nfi+2>fi.length){const b=new Int32Array(fi.length*2);b.set(fi);fi=b}};let lim=4e6;
+ while(p<N){const c=u[p],d=u[p+1];
+  if(c==118&&(d==32||d==9)){p++;if(nv+3>vx.length){const b=new Float32Array(vx.length*2);b.set(vx);vx=b}vx[nv++]=num();vx[nv++]=num();vx[nv++]=num()}
+  else if(c==102&&(d==32||d==9)){p++;for(;;){sp();if(p>=N||u[p]==10)break;const k=idx();if(!k)break;gi();fi[nfi++]=k<0?nv/3+k+1:k}gi();fi[nfi++]=0}
+  while(p<N&&u[p]!=10)p++;p++;if(p>lim){lim=p+4e6;status("Leyendo… "+Math.round(p/N*100)+" %");await tick()}}
+ let nt=0,a=0;for(let i=0;i<nfi;i++)if(fi[i]==0){const m=i-a;if(m>=3)nt+=m-2;a=i+1}
+ const t=new Float32Array(nt*9),V=nv/3;let o=0;a=0;
+ for(let i=0;i<nfi;i++)if(fi[i]==0){const m=i-a;for(let k=1;k+1<m;k++){const q=[fi[a],fi[a+k],fi[a+k+1]];if(q.some(z=>z<1||z>V))continue;for(const z of q){t[o++]=vx[(z-1)*3];t[o++]=vx[(z-1)*3+1];t[o++]=vx[(z-1)*3+2]}}a=i+1}
+ return t.subarray(0,o)}
+function decimT(t){const mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];for(let i=0;i<t.length;i++){const a=i%3;if(t[i]<mn[a])mn[a]=t[i];if(t[i]>mx[a])mx[a]=t[i]}
+ const c=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/140||1,id=new Int32Array(142*142*142).fill(-1);let S=new Float32Array(4<<18),ns=0;
+ const kk=i=>{const k=Math.round((t[i]-mn[0])/c)+142*(Math.round((t[i+1]-mn[1])/c)+142*Math.round((t[i+2]-mn[2])/c));let j=id[k];if(j<0){j=ns++;id[k]=j;if(j*4+4>S.length){const b=new Float32Array(S.length*2);b.set(S);S=b}}S[j*4]+=t[i];S[j*4+1]+=t[i+1];S[j*4+2]+=t[i+2];S[j*4+3]++;return j};
+ const o=new Int32Array(t.length/3);let no=0;for(let i=0;i<t.length;i+=9){const a=kk(i),b=kk(i+3),e=kk(i+6);if(a!=b&&b!=e&&a!=e){o[no++]=a;o[no++]=b;o[no++]=e}}
+ const r=new Float32Array(no*3);for(let n=0;n<no;n++){const j=o[n]*4;r[n*3]=S[j]/S[j+3];r[n*3+1]=S[j+1]/S[j+3];r[n*3+2]=S[j+2]/S[j+3]}return r}
 function norm(raw){const t=new Float32Array(raw);if(P.yup)for(let i=0;i<t.length;i+=3){const y=t[i+1];t[i+1]=-t[i+2];t[i+2]=y}
  const mn=[1e30,1e30,1e30],mx=[-1e30,-1e30,-1e30];for(let i=0;i<t.length;i++){const a=i%3;if(t[i]<mn[a])mn[a]=t[i];if(t[i]>mx[a])mx[a]=t[i]}
  const d=[0,1,2].map(a=>mx[a]-mn[a]),s=P.size/Math.max(...d,1e-9);
@@ -269,7 +296,7 @@ cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size==1){t
  pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)dist3=Math.max(20,Math.min(2000,dist3*pd/d));pd=d}draw()};
 cv.onwheel=e=>{e.preventDefault();dist3=Math.max(20,Math.min(2000,dist3*(1+e.deltaY*.001)));draw()};
 document.querySelectorAll("#vt button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#vt button").forEach(x=>x.classList.remove("on"));b.classList.add("on");mode=+b.dataset.m;show()});
-function show(){if(!BX)return;if(!BX.thin&&mode>3)mode=3;const m=mode,bw=P.bw,sp=BX.thin?P.sep/100*BX.Zt:0;
+function show(){if(NEW){NEW=0;status(INFO)}if(!BX)return;if(!BX.thin&&mode>3)mode=3;const m=mode,bw=P.bw,sp=BX.thin?P.sep/100*BX.Zt:0;
  pm.forEach(x=>x.visible=m==0||m==2||m==5);if(bm)bm.visible=m==1||m==2||m==5;if(sm)sm.visible=m==3;
  if(sd){sd.visible=m==2||m==5;sd.position.z=bw+(m==5?sp:0)}if(cmm){cmm.visible=m==2||m==4||m==5;cmm.position.z=bw+(m==5?2*sp:0)}
  const pl=BX.thin&&P.corte?[new THREE.Plane(new THREE.Vector3(0,-1,0),0)]:null;rd.localClippingEnabled=true;
@@ -292,10 +319,10 @@ function buildThin(t,W,L,H,g){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=
 function flipC(t,Zt){const o=new Float32Array(t.length);for(let i=0;i<t.length;i+=3){o[i]=t[i];o[i+1]=-t[i+1];o[i+2]=Zt-t[i+2]}return o}
 function geo(t){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(t,3));g.computeVertexNormals();return g}
 function clr(){while(grp.children.length)grp.remove(grp.children[0]);pm=[];bm=null;sm=null;sd=null;cmm=null}
-function build(){vis2();PC=src==0?genFig():src==1?(RAW?norm(RAW):null):(IMGEL?imageMesh():null);
+function build(){vis2();PC=src==0?genFig():src==1?(RAW?norm(RAWp||RAW):null):(IMGEL?imageMesh():null);
  if(!PC){clr();BX=null;$("#k").innerHTML="";$("#w").textContent=src==1?"Sube un archivo STL u OBJ.":"Sube una imagen.";draw();return}
- const{t,W,L,H}=PC,g=gap();$("#w").textContent="Calculando…";
- setTimeout(()=>{try{bld(t,W,L,H,g)}catch(e){$("#w").textContent="Error al calcular: "+e.message}},20)}
+ const{t,W,L,H}=PC,g=gap();$("#w").textContent="Calculando…";status("Calculando…");NEW=1;
+ setTimeout(()=>{try{bld(t,W,L,H,g)}catch(e){NEW=0;$("#w").textContent="Error al calcular: "+e.message;status("Error al calcular: "+e.message,1)}},20)}
 function bld(t,W,L,H,g){clr();if(P.box=="thin"){buildThin(t,W,L,H,g);return}BX=P.box=="rect"?rbox(W,L,H,g):cbox(t,W,L,H,g);const gm=geo(prev(t)),mt=new THREE.MeshStandardMaterial({color:0xD2AC44,roughness:.5});
  for(let i=0;i<P.cols;i++)for(let j=0;j<P.rows;j++){const m=new THREE.Mesh(gm,mt),[x,y]=cen(W,L,g,i,j);m.position.set(x,y,P.bw);grp.add(m);pm.push(m)}
  bm=new THREE.Mesh(geo(BX.t),new THREE.MeshStandardMaterial({color:0xEDE3DD,transparent:true,opacity:.5,side:THREE.DoubleSide}));grp.add(bm);
