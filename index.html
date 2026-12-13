@@ -20,14 +20,14 @@ input[type=file]{width:100%;padding:8px;border-radius:10px;border:1px solid var(
 #w{font-size:13px;margin:8px 2px;color:var(--m)}.ex{display:grid;gap:8px}.ex button{padding:13px;border:0;border-radius:12px;background:var(--o);color:var(--c);font:700 15px system-ui}
 select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);background:var(--cr);color:var(--c);font:inherit;margin:6px 0}.hid{display:none}small{opacity:.75}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona · v9</span></div></header>
+<header><img src="icon-192.png" alt=""><div><b>CocoaCacao Moldes</b><span>Moldes para fabricar moldes de silicona · v10</span></div></header>
 <main>
 <div id="vw"><canvas id="v"></canvas>
 <div class="sg" id="vt"><button class="on" data-m="5">Despiece</button><button data-m="3">Molde final</button><button data-m="4">Contramolde</button><button data-m="2">Armado</button><button data-m="1">Caja</button><button data-m="0">Maestros</button></div><div id="st"></div></div>
 <div class="pn"><h2>1 · Origen de la pieza</h2>
 <div class="sg" id="sg"><button class="on" data-s="0">Figuras</button><button data-s="1">Archivo 3D</button><button data-s="2">Imagen plana</button></div>
 <div id="s0"><div class="gr" id="gr"></div></div>
-<div id="s1" class="hid"><input type="file" id="f3"><small>STL (binario o ASCII) u OBJ. Se centra y apoya sobre la base.</small>
+<div id="s1" class="hid"><input type="file" id="f3"><small>Selector 2, por si el primero falla:</small><input type="file" id="f3b" accept=".stl,.obj,model/stl,application/sla,application/octet-stream"><small>STL (binario o ASCII) u OBJ. Se centra y apoya sobre la base.</small>
 <div class="sg"><input type="text" id="url" placeholder="modelos/pieza.stl  o  https://raw.githubusercontent.com/…" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--g);font:inherit;min-width:0"><button id="ub" style="flex:0 0 auto;padding:8px 14px">Cargar</button></div>
 <small>Si el teléfono no deja abrir el archivo, súbelo a tu repositorio de GitHub (por ejemplo a una carpeta «modelos») y pega aquí su ruta.</small></div>
 <div id="s2" class="hid"><input type="file" id="fi" accept="image/*"><small>Lo claro u oscuro se convierte en relieve (altura).</small></div>
@@ -45,7 +45,7 @@ select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--g);backg
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
-const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,split:0,zs:50,ax:0,rad:0,rc:0,qe:.5,seal:1,rtop:1};
+const P={fig:"semi",W:40,L:40,H:20,lados:6,hueco:50,size:40,yup:0,imgW:60,imgRel:2.5,imgBase:2,res:100,inv:1,cols:2,rows:2,wall:3,bw:2.5,cell:1,vert:1,pins:1,box:"thin",ribs:8,sep:60,corte:0,alig:0,tc:5,split:0,zs:50,ax:0,rad:0,rc:0,qe:.5,seal:1,rtop:1};
 let RAWp=null,INFO='',NEW=0,src=0,RAW=null,IMGEL=null,PC=null,BX=null,mode=5,sm=null,sd=null,cmm=null,VR=null,VD=null;
 const LF=["circ","cuad","rom","tri","pol","star","ring","pir"];
 const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)",10,120,1,"mm","",()=>src==0&&LF.includes(P.fig)],
@@ -54,7 +54,7 @@ const D=[["pm","W","Ancho (X)",10,120,1,"mm","",()=>src==0],["pm","L","Largo (Y)
 ["pm","rad","Redondeo de aristas",0,30,.5,"mm","",()=>src==0&&["cuad","rom","tri","pol","star","cubo","pir"].includes(P.fig)],["pm","rtop","Redondear borde superior",0,1,1,"","c",()=>src==0&&["cuad","rom","tri","pol","cubo"].includes(P.fig)&&P.rad>0],["pm","size","Tamaño (mayor)",10,200,1,"mm","",()=>src==1],["pm","yup",'"Y" es arriba',0,1,1,"","c",()=>src==1],
 ["pm","imgW","Ancho imagen",20,150,1,"mm","",()=>src==2],["pm","imgRel","Relieve máx.",.5,8,.5,"mm","",()=>src==2],["pm","imgBase","Base",1,6,.5,"mm","",()=>src==2],["pm","res","Detalle",60,180,10,"","",()=>src==2],["pm","inv","Lo oscuro sube",0,1,1,"","c",()=>src==2],
 ["mx","cols","Columnas",1,6,1,"","",()=>1],["mx","rows","Filas",1,6,1,"","",()=>1],["mx","wall","Grosor silicona",3,20,.5,"mm","",()=>1],["mx","bw","Pared de caja",1.5,4,.5,"mm","",()=>1],
-["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","rc","Redondeo del molde",0,30,.5,"mm","",()=>P.box=="thin"],["mx","qe","Calidad de exportación",.25,1,.25,"mm","",()=>1],["mx","seal","Sellar huecos y base",0,1,1,"","c",()=>P.box=="thin"],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
+["mx","cell","Detalle (celda)",.5,2,.25,"mm","",()=>P.box!="rect"],["mx","rc","Redondeo del molde",0,30,.5,"mm","",()=>P.box=="thin"],["mx","qe","Calidad de exportación",.25,1,.25,"mm","",()=>1],["mx","alig","Contramolde aligerado (cáscara)",0,1,1,"","c",()=>P.box=="thin"],["mx","tc","Grosor de cáscara",3,10,.5,"mm","",()=>P.box=="thin"&&P.alig],["mx","seal","Sellar huecos y base",0,1,1,"","c",()=>P.box=="thin"],["mx","ribs","Nervios",0,12,1,"","",()=>P.box=="thin"],["mx","sep","Separación despiece",0,100,5,"%","",()=>P.box=="thin"],["mx","corte","Corte transversal",0,1,1,"","c",()=>P.box=="thin"],["mx","split","Partir en 2 (ecuador)",0,1,1,"","c",()=>P.box=="thin"],["mx","zs","Posición del corte",20,80,5,"%","",()=>P.box=="thin"&&P.split],["mx","vert","Vertedero",0,1,1,"","c",()=>P.box=="cont"],["mx","pins","Pines y ojales",0,1,1,"","c",()=>P.box!="cont"]];
 const RW=[];let tm,tf;
 D.forEach(([g,k,l,mn,mx,st,u,ty,f])=>{const r=document.createElement("div");r.className="r";
  r.innerHTML=ty?`<label>${l}</label><input type="checkbox"><span></span>`:`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}"><b></b>`;
@@ -74,16 +74,20 @@ function setSrc(s){src=s;if(s!=1)INFO='';document.querySelectorAll("#sg button")
 document.querySelectorAll("#sg button").forEach(b=>b.onclick=()=>setSrc(+b.dataset.s));
 document.querySelectorAll("#bt button").forEach(b=>b.onclick=()=>{P.box=b.dataset.b;document.querySelectorAll("#bt button").forEach(x=>x.classList.toggle("on",x==b));build()});
 function readFile(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsArrayBuffer(f)})}
+async function readChunks(f){const S=4<<20,out=new Uint8Array(f.size);for(let o=0;o<f.size;o+=S){const sl=f.slice(o,Math.min(f.size,o+S));let part;try{part=await sl.arrayBuffer()}catch(x){part=await readFile(sl)}out.set(new Uint8Array(part),o);if(f.size>2*S)status("Leyendo "+f.name+"… "+Math.round(Math.min(f.size,o+S)/f.size*100)+" %")}return out.buffer}
 async function ingest(name,b){let t=null,err="";try{t=/\.obj$/i.test(name)?await parseOBJ(b):await parseSTL(b)}catch(x){err=x.message}
  if(!t||t.length<9){RAW=RAWp=null;setSrc(1);status("No pude leer "+name+(err?": "+err:": no encontré triángulos")+". Acepto STL (binario o ASCII) y OBJ.",1);return}
  RAW=t;RAWp=null;if(t.length/9>200000){status("Simplificando la vista previa…");await tick();RAWp=decimT(t)}
  INFO=name+": "+(t.length/9).toLocaleString("es")+" triángulos"+(RAWp?" (la vista previa va simplificada; al exportar se usa el modelo completo)":"");setSrc(1)}
-$("#f3").onchange=async e=>{const f=e.target.files[0];if(!f)return;status("Leyendo "+f.name+" ("+(f.size/1048576).toFixed(1)+" MB)…");$("#w").textContent="Leyendo archivo…";
+const onFile=async e=>{const f=e.target.files[0];if(!f)return;status("Leyendo "+f.name+" ("+(f.size/1048576).toFixed(1)+" MB)…");$("#w").textContent="Leyendo archivo…";
  if(!/\.(stl|obj)$/i.test(f.name)){e.target.value="";RAW=RAWp=null;setSrc(1);status("Formato no admitido (."+f.name.split(".").pop()+"). Usa STL u OBJ.",1);return}
- let b=null,why="";for(const rd of [()=>readFile(f),()=>f.arrayBuffer()]){try{b=await rd();break}catch(x){why=(x&&x.name?x.name+": ":"")+(x&&x.message||"")}}
+ if(!f.size){e.target.value="";RAW=RAWp=null;setSrc(1);status(f.name+" está vacío (0 bytes): la descarga no terminó o el archivo es un acceso directo. Vuelve a descargarlo.",1);return}
+ let b=null,why="";try{b=await readChunks(f)}catch(x){why=(x&&x.name?x.name+": ":"")+(x&&x.message||"")}
+ if(!b){try{b=await f.arrayBuffer()}catch(x){why=why||(x&&x.message||"")}}
  e.target.value="";
- if(!b){RAW=RAWp=null;setSrc(1);status("Android no dejó abrir "+f.name+" ("+why+"). Suele pasar con archivos de «Recientes», Drive, WhatsApp o carpetas protegidas: cópialo a Descargas y elígelo desde Archivos › Descargas, o súbelo a tu repositorio y usa «Cargar» con su ruta.",1);return}
+ if(!b){RAW=RAWp=null;setSrc(1);status("Android no dejó abrir "+f.name+" ("+(f.size/1048576).toFixed(1)+" MB, "+why+"). Opciones: 1) usa el «Selector 2»; 2) instala la app (menú de Chrome › Instalar aplicación) y desde Archivos usa Compartir › CocoaCacao Moldes; 3) súbelo a tu repositorio de GitHub y escribe su ruta en «Cargar».",1);return}
  await ingest(f.name,b)};
+$("#f3").onchange=onFile;$("#f3b").onchange=onFile;
 $("#ub").onclick=async()=>{const u=$("#url").value.trim();if(!u)return;status("Descargando "+u+"…");
  try{const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);await ingest(u.split("?")[0].split("/").pop()||"modelo.stl",await r.arrayBuffer())}
  catch(x){RAW=RAWp=null;setSrc(1);status("No pude descargar «"+u+"»: "+x.message+". Revisa la ruta (distingue mayúsculas); si es de otro sitio, debe permitir el acceso desde navegadores (raw.githubusercontent.com sí).",1)}};
@@ -266,13 +270,15 @@ function thin(V,W,L,H,g){const d=P.wall,bw=P.bw,cols=P.cols,rows=P.rows,cl=4,fm=
  cs.forEach((p,i)=>{for(let k=0;k<nr;k++){const a=(k+.5)*2*Math.PI/nr;for(let s=Math.max(W,L)/2;s<400;s+=c/2){const x=p[0]+s*Math.cos(a),y=p[1]+s*Math.sin(a);if(Math.abs(x)>=hx||Math.abs(y)>=hy)break;
   const xi=Math.floor((x-X0)/c),yi=Math.floor((y-Y0)/c);if(H3[yi*nx+xi]>=0&&own(x,y)!=i)break;const rr=Math.ceil(d/2/c);
   for(let u=-rr;u<=rr;u++)for(let v=-rr;v<=rr;v++)if(Math.hypot(u,v)*c<=d/2)Rb[(yi+v)*nx+xi+u]=1}}});
- const sb=new Float32Array(n),st=new Float32Array(n),cb=new Float32Array(n),ct=new Float32Array(n),kb=new Float32Array(n),kt=new Float32Array(n);let vs=0;const pinH=Math.min(10,Zw-2),pd=(X,Y)=>Math.min(...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>Math.hypot(X-a*(hx-3-rc*.3),Y-b*(hy-3-rc*.3))));
+ const sb=new Float32Array(n),st=new Float32Array(n),cb=new Float32Array(n),ct=new Float32Array(n),kb=new Float32Array(n),kt=new Float32Array(n),Fm=new Uint8Array(n);let vs=0;const pinH=Math.min(10,Zw-2),pd=(X,Y)=>Math.min(...[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>Math.hypot(X-a*(hx-3-rc*.3),Y-b*(hy-3-rc*.3))));
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const k=y*nx+x,ax=Math.abs(X0+(x+.5)*c),ay=Math.abs(Y0+(y+.5)*c),inI=rr(ax,ay,hx,hy,rc),inF=rr(ax,ay,hx+d,hy+d,rc+d),inC=rr(ax,ay,hx+d+bw,hy+d+bw,rc+d+bw),inK=rr(ax,ay,ox,oy,rc+d+bw+cl+bw);
   if(inI){const f=hz[k]>=0;sb[k]=f?hz[k]:0;let tp=Math.max(d,H3[k]);if(Rb[k]&&!f)tp=Math.max(tp,Zr);st[k]=tp}else if(inF){st[k]=Zw}
-  if(inF){cb[k]=st[k];ct[k]=Zt}else if(inC){ct[k]=Zt}
+  if(inF){cb[k]=st[k];ct[k]=Zt;Fm[k]=1}else if(inC){ct[k]=Zt}
   if(inK)kt[k]=rr(ax,ay,ox-bw,oy-bw,rc+d+bw+cl)?bw:bw+Zt;
   if(P.pins&&inI){const dp=pd(X0+(x+.5)*c,Y0+(y+.5)*c);if(dp<=2.6){st[k]=sb[k]=0;cb[k]=pinH;ct[k]=Zt;if(dp<=2)kt[k]=bw+pinH}}
   vs+=(st[k]-sb[k])*c*c}
+ if(P.alig){const T=P.tc,rT=Math.ceil(T/c),o2=[];for(let u=-rT;u<=rT;u++)for(let v=-rT;v<=rT;v++){const q=Math.hypot(u,v)*c;if(q<=T)o2.push([u,v,Math.sqrt(T*T-q*q)])}
+  for(let y=rT;y<ny-rT;y++)for(let x=rT;x<nx-rT;x++){const k=y*nx+x;if(!Fm[k])continue;let m=0;for(const o of o2){const j=(y+o[1])*nx+x+o[0];if(Fm[j]&&st[j]+o[2]>m)m=st[j]+o[2]}ct[k]=Math.min(Zt,Math.max(m,cb[k]+T))}}
  const hole=(X,Y,rad)=>{const rr=Math.ceil(rad/c),x0=Math.floor((X-X0)/c),y0=Math.floor((Y-Y0)/c);for(let v=-rr;v<=rr;v++)for(let u=-rr;u<=rr;u++){const xi=x0+u,yi=y0+v;if(Math.hypot(u,v)*c<=rad&&xi>=0&&yi>=0&&xi<nx&&yi<ny){const k=yi*nx+xi;ct[k]=cb[k]}}};
  cs.forEach(p=>{let b=-1,ax=0,ay=0;for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const X=X0+(x+.5)*c,Y=Y0+(y+.5)*c;if(Math.abs(X-p[0])<W/2+d&&Math.abs(Y-p[1])<L/2+d&&H3[y*nx+x]>b){b=H3[y*nx+x];ax=X;ay=Y}}hole(ax,ay,1.5)});
  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>hole(a*(hx+d/2-rc*.3),b*(hy+d/2-rc*.3),1.2));hole(hx-3,0,2.5);
@@ -318,7 +324,7 @@ function buildThin(t,W,L,H,g){if(P.split&&P.ax){t=rotAx(t,P.ax);const q=bb(t);W=
  bm=mk(R.t,0x70472D,.45);if(R.fill.length){const fl=mk(R.fill,0xB58E2C);fl.position.z=P.bw;grp.add(fl);pm.push(fl)}sm=mk(R.sil,0x3B7DD8);sm.rotation.x=Math.PI;sm.position.z=R.Hs;sd=new THREE.Mesh(sm.geometry,sm.material);cmm=mk(R.cm,0xEDE3DD);const cap=(m,col)=>{const c=new THREE.Mesh(m.geometry,new THREE.MeshBasicMaterial({color:col,side:THREE.BackSide}));c.userData.cap=1;c.visible=false;m.add(c)};cap(sm,0x6FA2E8);cap(sd,0x6FA2E8);cap(cmm,0xCDB9A6);[bm,sm,sd,cmm].forEach(o=>grp.add(o));
  dist3=Math.max(R.sx,R.sy,R.Hc)*2.4;const n=P.cols*P.rows,ml=R.vs/1000*1.1,u=R.und,half=(ml/2).toFixed(0);
  $("#k").innerHTML=`<div><span>Pieza</span>${W.toFixed(0)}×${L.toFixed(0)}×${H.toFixed(0)} mm</div><div><span>Cavidades</span>${n}</div><div><span>Silicona (+10 %)</span>${ml.toFixed(0)} ml</div><div><span>Partes A / B (1:1)</span>${half} / ${half} ml</div><div><span>Caja exterior</span>${R.sx.toFixed(0)}×${R.sy.toFixed(0)}×${R.Hc.toFixed(0)} mm</div><div><span>Pared de cúpula</span>${P.wall} mm</div><div><span>Contramolde (macizo)</span>${(vol(R.cm)/1000).toFixed(0)} cm³</div>`;
- $("#w").textContent=u>.02?"Esta forma tiene socavados ("+(u*100).toFixed(0)+" %): el modo Pared fina solo calcula bien piezas que se ven completas desde arriba. Usa «Contorno» o espera el molde partido.":"Pared fina de mínimo "+P.wall+" mm (con un margen de 0,35 celdas) en cuadrícula de "+R.c+" mm. Baja «Detalle» para más precisión."+(P.split?" Mitades A (superior) y B (inferior) alternadas: une una A con una B para cada pieza completa.":"");
+ $("#w").textContent=u>.02?"Esta forma tiene socavados ("+(u*100).toFixed(0)+" %): el modo Pared fina solo calcula bien piezas que se ven completas desde arriba. Usa «Contorno» o espera el molde partido.":"Pared fina de mínimo "+P.wall+" mm (con un margen de 0,35 celdas) en cuadrícula de "+R.c+" mm. Baja «Detalle» para más precisión."+(P.split?" Mitades A (superior) y B (inferior) alternadas: une una A con una B para cada pieza completa.":"")+(P.alig?" Contramolde aligerado: su cara exterior es curva, así que al imprimirlo necesita soportes.":"");
  $("#gd").innerHTML=`<li>Imprime <b>maestros.stl</b> y <b>caja.stl</b> juntos (las piezas quedan fijas en la base${R.fill.length?", con el relleno de los huecos bajo la pieza":""}) y <b>contramolde.stl</b>, que ya sale volteado: cara plana sobre la cama, sin soportes.</li>
 <li>Lija y sella las piezas (barniz o epoxi): el PLA y algunas resinas impiden que cure la silicona de platino.</li>
 <li>Pon el contramolde dentro de la caja, sobre las piezas, ${P.pins?"encajando en los 4 pines de las esquinas":"apoyado en el piso"}.</li>
@@ -368,4 +374,7 @@ document.querySelectorAll(".ex button").forEach(b=>b.onclick=async()=>{if(!PC||!
  w.textContent="Exportado en alta calidad (celda "+P.qe+" mm, figuras con más segmentos)."});
 addEventListener("resize",draw);setSrc(0);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+(async()=>{if(!/compartido/.test(location.search))return;try{const c=await caches.open("compartido"),r=await c.match("./modelo-compartido");
+ if(!r){status("No llegó ningún archivo compartido.",1);return}const nm=r.headers.get("x-name")||"modelo.stl";setSrc(1);status("Recibiendo "+nm+"…");const b=await r.arrayBuffer();await c.delete("./modelo-compartido");history.replaceState(null,"",location.pathname);await ingest(nm,b)}
+ catch(x){status("No pude abrir el archivo compartido: "+x.message,1)}})();
 </script></body></html>
